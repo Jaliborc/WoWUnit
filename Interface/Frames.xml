@@ -74,76 +74,201 @@
 	<Button name="WoWUnitButtonTemplate" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND">
-				<Texture parentKey="Stripe" setAllPoints="true">
-					<Color r="1" g="1" b="1" a="0.035"/>
+				<Texture parentKey="GroupBackground">
+					<Anchors>
+						<Anchor point="TOPLEFT" y="-6"/>
+						<Anchor point="BOTTOMRIGHT"/>
+					</Anchors>
+					<Color r="0.13" g="0.13" b="0.16"/>
 				</Texture>
-				<Texture parentKey="GroupBackground" setAllPoints="true">
-					<Color r="1" g="0.8" b="0.4" a="0.09"/>
+				<Texture parentKey="Guide">
+					<Size x="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="20" y="1"/>
+						<Anchor point="BOTTOMLEFT" x="20"/>
+					</Anchors>
+					<Color r="0.37" g="0.41" b="0.49" a="0.48"/>
+				</Texture>
+				<Texture parentKey="Branch">
+					<Size x="11" y="1"/>
+					<Anchors>
+						<Anchor point="LEFT" x="20"/>
+					</Anchors>
+					<Color r="0.37" g="0.41" b="0.49" a="0.48"/>
 				</Texture>
 			</Layer>
 			<Layer level="ARTWORK">
-				<Texture parentKey="Collapse" file="Interface\Buttons\UI-MinusButton-Up">
-					<Size x="14" y="14"/>
+				<Texture parentKey="GroupRule">
+					<Size y="1"/>
 					<Anchors>
-						<Anchor point="LEFT" x="7"/>
+						<Anchor point="TOPLEFT" relativeKey="$parent.GroupBackground"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.GroupBackground"/>
+					</Anchors>
+					<Color r="0.66" g="0.52" b="0.33" a="0.34"/>
+				</Texture>
+				<Texture parentKey="Disclosure">
+					<Size x="17" y="17"/>
+					<Anchors>
+						<Anchor point="LEFT" x="12" y="-3"/>
+					</Anchors>
+					<Color r="0.28" g="0.23" b="0.18"/>
+				</Texture>
+				<Texture parentKey="Badge">
+					<Size x="86" y="18"/>
+					<Anchors>
+						<Anchor point="RIGHT" x="-29"/>
 					</Anchors>
 				</Texture>
 			</Layer>
 			<Layer level="OVERLAY">
-				<FontString parentKey="Name" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="false">
+				<Texture parentKey="DisclosureHorizontal">
+					<Size x="7" y="1"/>
 					<Anchors>
-						<Anchor point="LEFT" x="25"/>
-						<Anchor point="RIGHT" x="-100"/>
+						<Anchor point="CENTER" relativeKey="$parent.Disclosure"/>
 					</Anchors>
+					<Color r="0.98" g="0.80" b="0.55"/>
+				</Texture>
+				<Texture parentKey="DisclosureVertical">
+					<Size x="1" y="7"/>
+					<Anchors>
+						<Anchor point="CENTER" relativeKey="$parent.Disclosure"/>
+					</Anchors>
+					<Color r="0.98" g="0.80" b="0.55"/>
+				</Texture>
+				<Texture parentKey="Signal">
+					<Size x="4" y="4"/>
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.Badge" x="8"/>
+					</Anchors>
+				</Texture>
+				<FontString parentKey="Name" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="false" maxLines="1"/>
+				<FontString parentKey="TestCount" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+					<Anchors>
+						<Anchor point="RIGHT" relativeKey="$parent.Badge" relativePoint="LEFT" x="-12"/>
+					</Anchors>
+					<Color r="0.62" g="0.65" b="0.71"/>
+				</FontString>
+				<FontString parentKey="Status" inherits="GameFontHighlightSmall" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.Badge" x="19"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Details" inherits="GameFontNormalLarge" text="&#8250;">
+					<Anchors>
+						<Anchor point="RIGHT" x="-10"/>
+					</Anchors>
+					<Color r="0.75" g="0.79" b="0.85"/>
 				</FontString>
 			</Layer>
 		</Layers>
-		<Frames>
-			<StatusBar parentKey="Bar" drawLayer="ARTWORK" minValue="0" maxValue="1" defaultValue="1">
-				<Size x="82" y="17"/>
-				<Anchors>
-					<Anchor point="RIGHT" x="-8"/>
-				</Anchors>
-				<Layers>
-					<Layer level="OVERLAY">
-						<FontString parentKey="Text" inherits="GameFontHighlightSmall" setAllPoints="true"/>
-					</Layer>
-				</Layers>
-				<BarTexture file="Interface\Buttons\WHITE8X8"/>
-			</StatusBar>
-		</Frames>
 		<Scripts>
 			<OnClick>
 				WoWUnit:OnClick(self.entry)
 			</OnClick>
 			<OnEnter>
-				PlaySound(self.entry and not self.entry.children and 286119 or 286132)
+				WoWUnit.OnButtonEnter(self)
 			</OnEnter>
+			<OnLeave>
+				WoWUnit.OnButtonLeave(self)
+			</OnLeave>
+			<OnHide>
+				WoWUnit.OnButtonLeave(self)
+			</OnHide>
 		</Scripts>
-		<HighlightTexture setAllPoints="true">
-			<Color r="0.55" g="0.7" b="1" a="0.13"/>
+		<HighlightTexture parentKey="Highlight" setAllPoints="true">
+			<Color r="0.59" g="0.69" b="0.83" a="0.10"/>
 		</HighlightTexture>
 	</Button>
 
 	<Frame name="WoWUnit" inherits="WoWUnitPanelTemplate" hidden="true">
-		<Size x="360" y="430"/>
+		<Size x="490" y="540"/>
 		<Anchors>
 			<Anchor point="RIGHT" x="-20"/>
 		</Anchors>
 		<Layers>
 			<Layer level="OVERLAY">
-				<FontString parentKey="Empty" inherits="GameFontDisable" text="No tests registered" hidden="true">
+				<FontString parentKey="Empty" inherits="GameFontHighlight" text="No tests registered" hidden="true">
 					<Anchors>
-						<Anchor point="CENTER" y="-12"/>
+						<Anchor point="CENTER" y="-45"/>
 					</Anchors>
+					<Color r="0.68" g="0.72" b="0.78"/>
 				</FontString>
 			</Layer>
 		</Layers>
 		<Frames>
+			<Frame parentKey="Summary">
+				<Size y="76"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Inset" x="10" y="-10"/>
+					<Anchor point="TOPRIGHT" relativeKey="$parent.Inset" x="-8" y="-10"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture setAllPoints="true">
+							<Color r="0.10" g="0.11" b="0.14"/>
+						</Texture>
+					</Layer>
+					<Layer level="ARTWORK">
+						<Texture parentKey="Track">
+							<Size y="5"/>
+							<Anchors>
+								<Anchor point="TOPLEFT" x="14" y="-38"/>
+								<Anchor point="TOPRIGHT" x="-14" y="-38"/>
+							</Anchors>
+							<Color r="0.22" g="0.24" b="0.29"/>
+						</Texture>
+						<Texture>
+							<Size y="1"/>
+							<Anchors>
+								<Anchor point="BOTTOMLEFT"/>
+								<Anchor point="BOTTOMRIGHT"/>
+							</Anchors>
+							<Color r="0.23" g="0.25" b="0.31"/>
+						</Texture>
+					</Layer>
+					<Layer level="OVERLAY">
+						<FontString parentKey="Total" inherits="GameFontNormalLarge">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="14" y="-13"/>
+							</Anchors>
+							<Color r="0.98" g="0.91" b="0.78"/>
+						</FontString>
+						<FontString parentKey="Groups" inherits="GameFontHighlightSmall">
+							<Anchors>
+								<Anchor point="TOPRIGHT" x="-14" y="-16"/>
+							</Anchors>
+							<Color r="0.70" g="0.73" b="0.80"/>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+			<Frame parentKey="Columns">
+				<Size y="28"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Summary" relativePoint="BOTTOMLEFT" y="-5"/>
+					<Anchor point="TOPRIGHT" relativeKey="$parent.Summary" relativePoint="BOTTOMRIGHT" y="-5"/>
+				</Anchors>
+				<Layers>
+					<Layer level="OVERLAY">
+						<FontString inherits="GameFontHighlightSmall" text="TEST NAME">
+							<Anchors>
+								<Anchor point="LEFT" x="14"/>
+							</Anchors>
+							<Color r="0.66" g="0.69" b="0.76"/>
+						</FontString>
+						<FontString inherits="GameFontHighlightSmall" text="RESULT">
+							<Anchors>
+								<Anchor point="LEFT" relativePoint="RIGHT" x="-96"/>
+							</Anchors>
+							<Color r="0.66" g="0.69" b="0.76"/>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
 			<Frame parentKey="Scroll" inherits="WowScrollBoxList">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.Inset" x="5" y="-5"/>
-					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" x="-3" y="5"/>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Columns" relativePoint="BOTTOMLEFT"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" x="-8" y="7"/>
 				</Anchors>
 			</Frame>
 		</Frames>
