@@ -6,7 +6,7 @@
 ## Author: Jaliborc
 
 ## SavedVariables: WoWUnit_SV
-## Interface: 120100, 50504, 40402, 30404, 20506, 16001, 11509
+## Interface: 120107, 50504, 40402, 30404, 20506, 16001, 11509
 ## Version: 12.1
 
 Interface\Frames.xml
