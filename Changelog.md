@@ -1,4 +1,7 @@
 ### 12.1
+* Redesigned the entire UI, it now includes windows that adapt to the game version and a minimap button.
+
+## 12.1
 * Updated TOC for Forever, Classic and Retail.
 
 ### 12.0.1
