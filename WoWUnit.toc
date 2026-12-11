@@ -9,11 +9,14 @@
 ## Interface: 120107, 50504, 40402, 30404, 20506, 16001, 11509
 ## Version: 12.1
 
-Interface\Frames.xml
-Interface\MinimapButton.lua
-Interface\Panel.lua
+interface\frames.xml
+interface\minimapButton.lua
+interface\panel.lua
 
-Classes\Group.lua
-Classes\Test.lua
+classes\group.lua
+classes\test.lua
 
 WoWUnit.lua
+
+# Temporary local UI preview
+temp.lua
