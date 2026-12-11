@@ -1,5 +1,5 @@
 local Enabled, Events, Replaces = true, {}, {}
-local NIL = {}
+local NONE = {}
 
 
 --[[ Registry ]]--
@@ -32,7 +32,7 @@ function WoWUnit:AddToEvent(group, event)
 end
 
 function WoWUnit:RunTests(event)
-	for _, group in ipairs(Events[event]) do
+	for _, group in ipairs(Events[event] or NONE) do
 		group()
 	end
 end
@@ -41,11 +41,11 @@ end
 --[[ Mocking ]]--
 
 local function Store(value)
-	return value == nil and NIL or value
+	return value == nil and NONE or value
 end
 
 local function Extract(value)
-	if value ~= NIL then
+	if value ~= NONE then
 		return value
 	end
 end

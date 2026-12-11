@@ -1,194 +1,182 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\FrameXML\UI.xsd">
-	<Frame name="WoWUnitPanelTemplate" inherits="BasicFrameTemplateWithInset" parent="UIParent" enableMouse="true" movable="true" virtual="true">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Frame name="WoWUnitPanelTemplate" inherits="ButtonFrameTemplate" parent="UIParent" frameStrata="DIALOG" toplevel="true" clampedToScreen="true" enableMouse="true" movable="true" virtual="true">
+		<Frames>
+			<Frame enableMouse="true">
+				<Size y="19"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="6" y="-2"/>
+					<Anchor point="TOPRIGHT" x="-29" y="-2"/>
+				</Anchors>
+				<Scripts>
+					<OnLoad>
+						self:RegisterForDrag('LeftButton')
+					</OnLoad>
+					<OnDragStart>
+						self:GetParent():Raise()
+						self:GetParent():StartMoving()
+					</OnDragStart>
+					<OnDragStop>
+						self:GetParent():StopMovingOrSizing()
+					</OnDragStop>
+				</Scripts>
+			</Frame>
+			<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
+				<Anchors>
+					<Anchor point="TOPRIGHT" relativeKey="$parent.Inset" x="15" y="-7"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" x="15" y="7"/>
+				</Anchors>
+			</EventFrame>
+		</Frames>
 		<Scripts>
-			<OnLoad>
-				self:RegisterForDrag('LeftButton')
-			</OnLoad>
-			<OnDragStart>
-				self:StartMoving()
-			</OnDragStart>
-			<OnDragStop>
-				self:StopMovingOrSizing()
-			</OnDragStop>
+			<OnLoad inherit="append">
+				ButtonFrameTemplate_HidePortrait(self)
+				ButtonFrameTemplate_HideAttic(self)
+				ButtonFrameTemplate_HideButtonBar(self)
+				self.Inset:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -26, 4)
 
-			<OnShow>
-				self:GetScript('OnMouseDown')(self)
+				local backdrop = self.Inset:CreateTexture(nil, 'BACKGROUND', nil, 1)
+				backdrop:SetPoint('TOPLEFT', 1, -1)
+				backdrop:SetPoint('BOTTOMRIGHT', -1, 1)
+				backdrop:SetColorTexture(0.06, 0.06, 0.07, 0.82)
+			</OnLoad>
+			<OnShow inherit="append">
+				PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
 			</OnShow>
-			<OnMouseDown>
-				self:SetFrameLevel(self:GetFrameLevel() + 5)
-			</OnMouseDown>
+			<OnHide inherit="append">
+				PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
+			</OnHide>
 		</Scripts>
 	</Frame>
 
-	<Frame name="WoWUnitLogTemplate" inherits="WoWUnitPanelTemplate" virtual="true">
-		<Size x="200" y="150"/>
+	<Frame name="WoWUnitLogTemplate" inherits="WoWUnitPanelTemplate" hidden="true" virtual="true">
+		<Size x="460" y="270"/>
 		<Anchors>
 			<Anchor point="CENTER"/>
 		</Anchors>
-
-		<Layers>
-			<Layer level="OVERLAY">
-				<FontString parentKey="Content" inherits="GameFontDisableSmallLeft" nonspacewrap="true">
-					<Size x="174" y="0"/>
-					<Anchors>
-						<Anchor point="TOPLEFT" x="13" y="-30"/>
-					</Anchors>
-				</FontString>
-			</Layer>
-		</Layers>
+		<Frames>
+			<Frame parentKey="Content" inherits="ScrollingFontTemplate">
+				<KeyValues>
+					<KeyValue key="fontName" value="GameFontHighlight" type="string"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Inset" x="12" y="-12"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" x="-8" y="10"/>
+				</Anchors>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad inherit="append">
+				ScrollUtil.RegisterScrollBoxWithScrollBar(self.Content:GetScrollBox(), self.ScrollBar)
+			</OnLoad>
+		</Scripts>
 	</Frame>
 
 	<Button name="WoWUnitButtonTemplate" virtual="true">
-		<Size x="238" y="20"/>
 		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Stripe" setAllPoints="true">
+					<Color r="1" g="1" b="1" a="0.035"/>
+				</Texture>
+				<Texture parentKey="GroupBackground" setAllPoints="true">
+					<Color r="1" g="0.8" b="0.4" a="0.09"/>
+				</Texture>
+			</Layer>
 			<Layer level="ARTWORK">
-				<Texture parentKey="Background" file="Interface\PaperDollInfoFrame\UI-Character-ReputationBar">
-					<Size x="0" y="21"/>
+				<Texture parentKey="Collapse" file="Interface\Buttons\UI-MinusButton-Up">
+					<Size x="14" y="14"/>
 					<Anchors>
-						<Anchor point="LEFT">
-							<Offset x="0" y="0"/>
-						</Anchor>
+						<Anchor point="LEFT" x="7"/>
 					</Anchors>
 				</Texture>
 			</Layer>
 			<Layer level="OVERLAY">
-				<FontString parentKey="Name" inherits="GameFontHighlightSmall" justifyH="LEFT">
-					<Size x="135" y="10"/>
+				<FontString parentKey="Name" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="false">
+					<Anchors>
+						<Anchor point="LEFT" x="25"/>
+						<Anchor point="RIGHT" x="-100"/>
+					</Anchors>
 				</FontString>
 			</Layer>
 		</Layers>
 		<Frames>
-			<Button parentKey="CollapseButton">
-				<Size x="13" y="13"/>
+			<StatusBar parentKey="Bar" drawLayer="ARTWORK" minValue="0" maxValue="1" defaultValue="1">
+				<Size x="82" y="17"/>
 				<Anchors>
-					<Anchor point="LEFT" x="3" y="0"/>
-				</Anchors>
-				<HitRectInsets>
-					<AbsInset left="1" right="-4" top="-2" bottom="-2"/>
-				</HitRectInsets>
-				<Scripts>
-					<OnClick>
-						WoWUnit:OnClick(self:GetParent().entry)
-					</OnClick>
-				</Scripts>
-				<NormalTexture file="Interface\Buttons\UI-MinusButton-UP">
-					<Size x="16" y="16"/>
-					<Anchors>
-						<Anchor point="LEFT" x="3" y="0"/>
-					</Anchors>
-				</NormalTexture>
-				<HighlightTexture name="$parentHighlight" file="Interface\Buttons\UI-PlusButton-Hilight" alphaMode="ADD">
-					<Size x="16" y="16"/>
-					<Anchors>
-						<Anchor point="LEFT" x="3" y="0"/>
-					</Anchors>
-				</HighlightTexture>
-			</Button>
-			<StatusBar parentKey="Bar" drawLayer="BACKGROUND" minValue="0" maxValue="1" defaultValue="1">
-				<Size x="99" y="13"/>
-				<Anchors>
-					<Anchor point="RIGHT" x="0" y="0"/>
+					<Anchor point="RIGHT" x="-8"/>
 				</Anchors>
 				<Layers>
-					<Layer level="ARTWORK">
-						<Texture parentKey="Left" file="Interface\PaperDollInfoFrame\UI-Character-ReputationBar">
-							<Size x="60" y="21"/>
-							<Anchors>
-								<Anchor point="LEFT" x="0" y="0"/>
-							</Anchors>
-						</Texture>
-						<Texture parentKey="Right" file="Interface\PaperDollInfoFrame\UI-Character-ReputationBar">
-							<Size x="39" y="21"/>
-							<Anchors>
-								<Anchor point="LEFT" relativeKey="$parent.Left" relativePoint="RIGHT" x="0" y="0"/>
-							</Anchors>
-						</Texture>
-					</Layer>
 					<Layer level="OVERLAY">
-						<Texture parentKey="Highlight2" file="Interface\PaperDollInfoFrame\UI-Character-ReputationBar-Highlight" alphaMode="ADD" hidden="true">
-							<Size x="17" y="28"/>
-							<Anchors>
-								<Anchor point="RIGHT">
-									<Offset x="4" y="0"/>
-								</Anchor>
-							</Anchors>
-							<TexCoords left="0" right="0.06640625" top="0.4375" bottom="0.875"/>
-						</Texture>
-						<Texture parentKey="Highlight1" file="Interface\PaperDollInfoFrame\UI-Character-ReputationBar-Highlight" alphaMode="ADD" hidden="true">
-							<Size x="0" y="28"/>
-							<Anchors>
-								<Anchor point="RIGHT" relativeKey="$parent.Highlight2" relativePoint="LEFT"/>
-							</Anchors>
-							<TexCoords left="0" right="1" top="0" bottom="0.4375"/>
-						</Texture>
+						<FontString parentKey="Text" inherits="GameFontHighlightSmall" setAllPoints="true"/>
 					</Layer>
 				</Layers>
-				<BarTexture file="Interface\PaperDollInfoFrame\UI-Character-Skills-Bar"/>
-				<BarColor r=".25" g=".25" b=".75"/>
+				<BarTexture file="Interface\Buttons\WHITE8X8"/>
 			</StatusBar>
 		</Frames>
 		<Scripts>
-			<OnLoad>
-				self.Bar.Highlight1:SetPoint('TOPLEFT', self, 'TOPLEFT',-2, 4)
-				self.Bar.Highlight1:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT',-10, -4)
-				self.Background:SetPoint('TOPRIGHT', self.Bar.Left, 'TOPLEFT', 0, 0)
-				self.Name:SetPoint('RIGHT', self.Bar, 'LEFT', -3, 0)
-			</OnLoad>
 			<OnClick>
 				WoWUnit:OnClick(self.entry)
 			</OnClick>
 			<OnEnter>
-				self.Bar.Highlight1:Show()
-				self.Bar.Highlight2:Show()
+				PlaySound(self.entry and not self.entry.children and 286119 or 286132)
 			</OnEnter>
-			<OnLeave>
-				self.Bar.Highlight1:Hide()
-				self.Bar.Highlight2:Hide()
-			</OnLeave>
 		</Scripts>
+		<HighlightTexture setAllPoints="true">
+			<Color r="0.55" g="0.7" b="1" a="0.13"/>
+		</HighlightTexture>
 	</Button>
 
-	<Frame name="WoWUnit" parent="UIParent" inherits="WoWUnitPanelTemplate" enableMouse="true" movable="true" hidden="true">
-		<Size x="266" y="400"/>
+	<Frame name="WoWUnit" inherits="WoWUnitPanelTemplate" hidden="true">
+		<Size x="360" y="430"/>
 		<Anchors>
-			<Anchor point="RIGHT" x="-20" y="0"/>
+			<Anchor point="RIGHT" x="-20"/>
 		</Anchors>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Empty" inherits="GameFontDisable" text="No tests registered" hidden="true">
+					<Anchors>
+						<Anchor point="CENTER" y="-12"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
 		<Frames>
-			<ScrollFrame parentKey='Scroll' name="$parentScroll" inherits="HybridScrollFrameTemplate">
+			<Frame parentKey="Scroll" inherits="WowScrollBoxList">
 				<Anchors>
-					<Anchor point="TOPLEFT" x="10" y="-27"/>
-					<Anchor point="BOTTOMRIGHT" x="-25" y="7"/>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Inset" x="5" y="-5"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" x="-3" y="5"/>
 				</Anchors>
-				<Frames>
-					<Slider parentKey='Bar' name="$parentBar" inherits="HybridScrollBarTemplate">
-						<Anchors>
-							<Anchor point="TOPLEFT" relativePoint="TOPRIGHT" x="-1" y="-12"/>
-							<Anchor point="BOTTOMLEFT" relativePoint="BOTTOMRIGHT" x="-1" y="11"/>
-						</Anchors>
-					</Slider>
-				</Frames>
-			</ScrollFrame>
+			</Frame>
 		</Frames>
 	</Frame>
 
-	<Button name="WoWUnitToggle" parent="UIParent" hidden="false" clampedToScreen="false">
-		<Size x="30" y="90"/>
-		<Anchors>
-			<Anchor point="BOTTOMRIGHT" x="8" y="150"/>
-		</Anchors>
-
-		<Scripts>
-			<OnClick>
-				WoWUnit:SetShown(not WoWUnit:IsShown())
-			</OnClick>
-		</Scripts>
-
-		<NormalFont style="GameFontHighlightHuge"/>
-		<ButtonText justifyH='LEFT'>
-			<Anchors>
-				<Anchor point="LEFT" x="4" y="0"/>
-			</Anchors>
-		</ButtonText>
+	<Button name="WoWUnitMinimapButton" parent="Minimap" frameStrata="MEDIUM" frameLevel="8">
+		<Size x="31" y="31"/>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture file="Interface\Minimap\UI-Minimap-Background">
+					<Size x="23" y="23"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Icon">
+					<Size x="20" y="20"/>
+					<Anchors>
+						<Anchor point="CENTER" x="0.5" y="0"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="OVERLAY">
+				<Texture file="Interface\Minimap\MiniMap-TrackingBorder">
+					<Size x="50" y="50"/>
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<HighlightTexture file="Interface\Minimap\UI-Minimap-ZoomButton-Highlight" alphaMode="ADD"/>
 	</Button>
 </Ui>
