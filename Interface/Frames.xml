@@ -53,7 +53,7 @@
 					</Layer>
 					<Layer level="ARTWORK" textureSubLevel="2">
 						<Texture parentKey="Border" file="Interface\AddOns\WoWUnit\art\bar-border">
-							<Size y="23"/>
+							<Size y="24"/>
 							<TexCoords left="0" right="0.880859375" top="0" bottom="0.90625"/>
 							<Anchors>
 								<Anchor point="TOPLEFT" relativeKey="$parent.Track" x="-5" y="3"/>
@@ -321,7 +321,7 @@
 						<Anchor point="TOPLEFT" y="-6"/>
 						<Anchor point="BOTTOMRIGHT"/>
 					</Anchors>
-					<Color r="0.13" g="0.13" b="0.16"/>
+					<Color r="0.13" g="0.13" b="0.16" a="0.6"/>
 				</Texture>
 				<Texture parentKey="Guide">
 					<Size x="1"/>

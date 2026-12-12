@@ -1,16 +1,13 @@
-local ADDON_ICON = C_AddOns.GetAddOnMetadata('WoWUnit', 'IconAtlas')
 local IS_MAINLINE =  WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18
+local ADDON_ICON = C_AddOns.GetAddOnMetadata('WoWUnit', 'IconAtlas')
 local COPY_HINT = 'Click message to select all'
-local COLLAPSE_TEXTURE = 'Interface\\Buttons\\UI-%sButton-Up'
-local ISSUE_ICON = 'perks-dropdown-clear'
-local STATUS = {
-	{name = 'Idle', color = {0.65, 0.69, 0.75}, tooltip = GRAY_FONT_COLOR},
-	{name = 'Passed', color = {0.46, 0.86, 0.68}, tooltip = GREEN_FONT_COLOR},
-	{name = 'Mixed', color = {0.99, 0.77, 0.41}, tooltip = YELLOW_FONT_COLOR},
-	{name = 'Failed', color = {1.00, 0.55, 0.52}, tooltip = RED_FONT_COLOR}
-}
-local SUMMARY_FILL = 'Interface\\AddOns\\WoWUnit\\art\\bar'
 local SUMMARY_ORDER = {2, 3, 4, 1}
+local STATUS = {
+	{name = 'Idle', color = LIGHTGRAY_FONT_COLOR, tooltip = GRAY_FONT_COLOR},
+	{name = 'Passed', color = DIM_GREEN_FONT_COLOR, tooltip = GREEN_FONT_COLOR},
+	{name = 'Mixed', color = NORMAL_FONT_COLOR, tooltip = YELLOW_FONT_COLOR},
+	{name = 'Failed', color = DIM_RED_FONT_COLOR, tooltip = RED_FONT_COLOR}
+}
 
 
 --[[ Startup ]]--
@@ -68,7 +65,7 @@ function WoWUnit:InitErrorDetails()
 
 	local back = CreateFrame('Button', nil, detail, IS_MAINLINE and 'SharedButtonTemplate' or 'UIPanelButtonTemplate')
 	back:SetScript('OnClick', function() self:SetErrorDetails() end)
-	back:SetPoint('TOPLEFT', self, 'TOPLEFT', 14, -34)
+	back:SetPoint('TOPLEFT', self, 'TOPLEFT', 16, -36)
 	back:SetSize(84, 24)
 	back:SetText(BACK)
 
@@ -168,7 +165,7 @@ function WoWUnit:UpdateErrorDetails()
 	local count = #test.errors
 	local index = ErrorIndex(detail, count)
 	local status = test:Status()
-	local r, g, b = unpack(STATUS[status].color)
+	local r, g, b = STATUS[status].color:GetRGB()
 	detail.Header.Accent:SetColorTexture(r, g, b)
 	detail.Header.Status:SetTextColor(r, g, b)
 	detail.Header.Status:SetText(STATUS[status].name)
@@ -264,7 +261,7 @@ function WoWUnit:UpdateStatus()
 	local completed = passed + counts[3] + counts[4]
 	local percent = completed > 0 and math.floor(passed * 100 / completed + 0.5) or 0
 	local allPassed = completed > 0 and passed == completed
-	local atlas = counts[4] > 0 and ISSUE_ICON or ADDON_ICON
+	local atlas = counts[4] > 0 and 'perks-dropdown-clear' or ADDON_ICON
 
 	self:SetPanelTitle(atlas)
 	self.MinimapButton:SetStatus(atlas, allPassed and 100 or math.min(percent, 99), STATUS[status].tooltip)
@@ -293,9 +290,9 @@ function WoWUnit:InitSummary()
 	summary.FillAnimation = animation
 
 	for _, status in ipairs(SUMMARY_ORDER) do
-		local r, g, b = unpack(STATUS[status].color)
+		local r, g, b = STATUS[status].color:GetRGB()
 		local segment = summary:CreateTexture(nil, 'ARTWORK', nil, 1)
-		segment:SetTexture(SUMMARY_FILL)
+		segment:SetTexture('Interface\\AddOns\\WoWUnit\\art\\bar')
 		segment:SetVertexColor(r, g, b)
 		segment:SetAllPoints(summary.Track)
 		segment:Hide()
@@ -389,7 +386,7 @@ function WoWUnit.UpdateButton(button)
 	local entry = button.entry
 	local group = entry.children ~= nil
 	local status, count = entry:Status()
-	local r, g, b = unpack(STATUS[status].color)
+	local r, g, b = STATUS[status].color:GetRGB()
 	local label = STATUS[status].name
 	local hasDetails = not group and #entry.errors > 0
 
@@ -406,7 +403,7 @@ function WoWUnit.UpdateButton(button)
 			disclosure:SetAtlas(atlas)
 			disclosure:SetSize(13, collapsed and 13 or 4)
 		else
-			disclosure:SetTexture(COLLAPSE_TEXTURE:format(collapsed and 'Plus' or 'Minus'))
+			disclosure:SetTexture(format('Interface\\Buttons\\UI-%sButton-Up', collapsed and 'Plus' or 'Minus'))
 			disclosure:SetTexCoord(0, 1, 0, 1)
 			disclosure:SetSize(20, 20)
 		end
