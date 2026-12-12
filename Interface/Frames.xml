@@ -1,4 +1,14 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Button name="WoWUnitErrorPageButtonTemplate" virtual="true">
+		<Size x="32" y="32"/>
+		<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+		<Scripts>
+			<OnClick>
+				PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+				WoWUnit:StepError(self.pageAdjustment)
+			</OnClick>
+		</Scripts>
+	</Button>
 	<Frame name="WoWUnit" inherits="ButtonFrameTemplate" parent="UIParent" frameStrata="DIALOG" toplevel="true" clampedToScreen="true" enableMouse="true" movable="true" hidden="true">
 		<Size x="490" y="540"/>
 		<Anchors>
@@ -42,8 +52,9 @@
 						</Texture>
 					</Layer>
 					<Layer level="ARTWORK" textureSubLevel="2">
-						<Texture parentKey="Border" hidden="true">
+						<Texture parentKey="Border" file="Interface\AddOns\WoWUnit\art\bar-border">
 							<Size y="23"/>
+							<TexCoords left="0" right="0.880859375" top="0" bottom="0.90625"/>
 							<Anchors>
 								<Anchor point="TOPLEFT" relativeKey="$parent.Track" x="-5" y="3"/>
 								<Anchor point="TOPRIGHT" relativeKey="$parent.Track" x="5" y="3"/>
@@ -256,8 +267,7 @@
 					</Layer>
 				</Layers>
 				<Frames>
-					<Button parentKey="Older" inherits="PagedListControlButtonTemplate">
-						<Size x="32" y="32"/>
+					<Button parentKey="Older" inherits="WoWUnitErrorPageButtonTemplate">
 						<KeyValues>
 							<KeyValue key="pageAdjustment" value="1" type="number"/>
 						</KeyValues>
@@ -267,10 +277,8 @@
 						<NormalTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Up"/>
 						<PushedTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Down"/>
 						<DisabledTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Disabled"/>
-						<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
 					</Button>
-					<Button parentKey="Newer" inherits="PagedListControlButtonTemplate">
-						<Size x="32" y="32"/>
+					<Button parentKey="Newer" inherits="WoWUnitErrorPageButtonTemplate">
 						<KeyValues>
 							<KeyValue key="pageAdjustment" value="-1" type="number"/>
 						</KeyValues>
@@ -280,7 +288,6 @@
 						<NormalTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Up"/>
 						<PushedTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Down"/>
 						<DisabledTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Disabled"/>
-						<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
 					</Button>
 				</Frames>
 			</Frame>

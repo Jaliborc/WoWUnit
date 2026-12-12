@@ -1,5 +1,7 @@
 local ADDON_ICON = C_AddOns.GetAddOnMetadata('WoWUnit', 'IconAtlas')
+local IS_MAINLINE =  WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18
 local COPY_HINT = 'Click message to select all'
+local COLLAPSE_TEXTURE = 'Interface\\Buttons\\UI-%sButton-Up'
 local ISSUE_ICON = 'perks-dropdown-clear'
 local STATUS = {
 	{name = 'Idle', color = {0.65, 0.69, 0.75}, tooltip = GRAY_FONT_COLOR},
@@ -8,10 +10,7 @@ local STATUS = {
 	{name = 'Failed', color = {1.00, 0.55, 0.52}, tooltip = RED_FONT_COLOR}
 }
 local SUMMARY_FILL = 'Interface\\AddOns\\WoWUnit\\art\\bar'
-local DETAIL_BUTTON_TEMPLATE = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18)
-	and 'SharedButtonTemplate' or 'UIPanelButtonTemplate'
 local SUMMARY_ORDER = {2, 3, 4, 1}
-local SUMMARY_BORDER = 'Professions-skillbar-frame'
 
 
 --[[ Startup ]]--
@@ -30,6 +29,10 @@ end
 function WoWUnit:OnLoad()
 	WoWUnit_SV = WoWUnit_SV or {}
 	tinsert(UISpecialFrames, 'WoWUnit')
+
+	if not IS_MAINLINE then
+		self:SetSize(420, 510)
+	end
 
 	local view = CreateScrollBoxListLinearView(0, 4, 0, 0, 1)
 	view:SetElementExtentCalculator(function(_, entry) return entry.children and 38 or 28 end)
@@ -59,19 +62,15 @@ end
 
 function WoWUnit:InitErrorDetails()
 	local detail = self.ErrorDetails
-	local footer = self.ErrorFooter
 
 	detail.CopyHint:SetText(COPY_HINT)
 	self.Inset:SetPoint('TOPLEFT', self.Summary, 'BOTTOMLEFT', -10, -4)
 
-	local back = CreateFrame('Button', nil, detail, DETAIL_BUTTON_TEMPLATE)
-	back:SetText(BACK)
-	back:SetSize(84, 24)
-	back:SetPoint('TOPLEFT', self, 'TOPLEFT', 14, -34)
+	local back = CreateFrame('Button', nil, detail, IS_MAINLINE and 'SharedButtonTemplate' or 'UIPanelButtonTemplate')
 	back:SetScript('OnClick', function() self:SetErrorDetails() end)
-
-	footer.ChangePage = function(_, delta) self:StepError(delta) end
-	footer.OnMouseWheel = nop
+	back:SetPoint('TOPLEFT', self, 'TOPLEFT', 14, -34)
+	back:SetSize(84, 24)
+	back:SetText(BACK)
 
 	local message = detail.Message
 	local errorText = message.Content:GetFontString()
@@ -289,11 +288,6 @@ function WoWUnit:InitSummary()
 	local summary = self.Summary
 	summary.Segments = {}
 
-	if C_Texture.GetAtlasInfo(SUMMARY_BORDER) then
-		summary.Border:SetAtlas(SUMMARY_BORDER)
-		summary.Border:Show()
-	end
-
 	local animation = summary:CreateAnimationGroup()
 	animation:SetLooping('REPEAT')
 	summary.FillAnimation = animation
@@ -406,8 +400,16 @@ function WoWUnit.UpdateButton(button)
 	button.Highlight:SetAlpha((group or hasDetails) and 0.32 or 0)
 	if group then
 		local collapsed = WoWUnit_SV[entry.name]
-		button.Disclosure:SetAtlas(collapsed and 'common-button-list-plus' or 'common-button-list-minus')
-		button.Disclosure:SetHeight(collapsed and 13 or 4)
+		local disclosure = button.Disclosure
+		local atlas = collapsed and 'common-button-list-plus' or 'common-button-list-minus'
+		if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas) then
+			disclosure:SetAtlas(atlas)
+			disclosure:SetSize(13, collapsed and 13 or 4)
+		else
+			disclosure:SetTexture(COLLAPSE_TEXTURE:format(collapsed and 'Plus' or 'Minus'))
+			disclosure:SetTexCoord(0, 1, 0, 1)
+			disclosure:SetSize(20, 20)
+		end
 		local total = #entry.children
 		button.TestCount:SetText(('%d %s'):format(total, total == 1 and 'test' or 'tests'))
 	end
