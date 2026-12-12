@@ -8,7 +8,7 @@ function Button:OnLoad()
 	self.angle = WoWUnit_SV.__minimapAngle or math.rad(225)
 	self:SetScript('OnClick', WoWUnit.Toggle)
 	self:SetScript('OnEnter', self.OnEnter)
-	self:SetScript('OnLeave', self.OnLeave)
+	self:SetScript('OnLeave', WoWUnit.OnButtonLeave)
 	self:SetScript('OnDragStart', self.OnDragStart)
 	self:SetScript('OnDragStop', self.OnDragStop)
 	self:RegisterForDrag('LeftButton')
@@ -31,14 +31,8 @@ function Button:ShowTooltip()
 	GameTooltip:Show()
 end
 
-function Button:OnLeave()
-	if GameTooltip:IsOwned(self) then
-		GameTooltip:Hide()
-	end
-end
-
 function Button:OnDragStart()
-	self:OnLeave()
+	WoWUnit.OnButtonLeave(self)
 	self:SetScript('OnUpdate', self.OnDragUpdate)
 end
 

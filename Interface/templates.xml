@@ -1,0 +1,115 @@
+<Ui>
+	<Button name="WoWUnitPagingTemplate" virtual="true">
+		<Size x="32" y="32"/>
+		<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+		<Scripts>
+			<OnClick>
+				PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+				WoWUnit:StepError(self.pageAdjustment)
+			</OnClick>
+		</Scripts>
+	</Button>
+
+	<Texture name="WoWUnitBarTemplate" virtual="true" file="Interface\AddOns\WoWUnit\art\bar" hidden="true">
+		<Anchors>
+			<Anchor point="TOPLEFT" relativeKey="$parent.Track"/>
+			<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Track"/>
+		</Anchors>
+		<Animations>
+			<AnimationGroup parentKey="FillAnimation" looping="REPEAT">
+				<FlipBook duration="2" flipBookColumns="2" flipBookRows="64" flipBookFrames="74"/>
+			</AnimationGroup>
+		</Animations>
+	</Texture>
+
+	<Button name="WoWUnitButtonTemplate" virtual="true">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="GroupBackground">
+					<Anchors>
+						<Anchor point="TOPLEFT" y="-6"/>
+						<Anchor point="BOTTOMRIGHT"/>
+					</Anchors>
+					<Color r="0.13" g="0.13" b="0.16" a="0.6"/>
+				</Texture>
+				<Texture parentKey="Guide">
+					<Size x="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="20" y="1"/>
+						<Anchor point="BOTTOMLEFT" x="20"/>
+					</Anchors>
+					<Color r="0.37" g="0.41" b="0.49" a="0.48"/>
+				</Texture>
+				<Texture parentKey="Branch">
+					<Size x="11" y="1"/>
+					<Anchors>
+						<Anchor point="LEFT" x="20"/>
+					</Anchors>
+					<Color r="0.37" g="0.41" b="0.49" a="0.48"/>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="GroupRule">
+					<Size y="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.GroupBackground"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.GroupBackground"/>
+					</Anchors>
+					<Color r="0.66" g="0.52" b="0.33" a="0.34"/>
+				</Texture>
+				<Texture parentKey="Disclosure" alpha="0.88">
+					<Size x="13" y="13"/>
+					<Anchors>
+						<Anchor point="CENTER" relativePoint="LEFT" x="20" y="-3"/>
+					</Anchors>
+				</Texture>
+				<Texture parentKey="Badge">
+					<Size x="86" y="18"/>
+					<Anchors>
+						<Anchor point="RIGHT" x="-29"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Name" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="false" maxLines="1"/>
+				<FontString parentKey="TestCount" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+					<Anchors>
+						<Anchor point="RIGHT" relativeKey="$parent.Badge" relativePoint="LEFT" x="-12"/>
+					</Anchors>
+					<Color r="0.62" g="0.65" b="0.71"/>
+				</FontString>
+				<FontString parentKey="Status" inherits="GameFontHighlightSmall" justifyH="CENTER">
+					<Anchors>
+						<Anchor point="CENTER" relativeKey="$parent.Badge"/>
+					</Anchors>
+				</FontString>
+				<Texture parentKey="Details" atlas="common-icon-forwardarrow" alpha="0.8">
+					<Size x="10" y="8"/>
+					<Anchors>
+						<Anchor point="RIGHT" x="-10"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>
+				WoWUnit:OnClick(self.entry)
+			</OnClick>
+			<OnEnter>
+				WoWUnit.OnButtonEnter(self)
+			</OnEnter>
+			<OnLeave>
+				WoWUnit.OnButtonLeave(self)
+			</OnLeave>
+			<OnHide>
+				WoWUnit.OnButtonLeave(self)
+			</OnHide>
+		</Scripts>
+		<HighlightTexture parentKey="Highlight" file="Interface\QuestFrame\UI-QuestTitleHighlight" alphaMode="ADD">
+			<Anchors>
+				<Anchor point="TOPLEFT"/>
+				<Anchor point="BOTTOMRIGHT"/>
+			</Anchors>
+		</HighlightTexture>
+	</Button>
+</Ui>

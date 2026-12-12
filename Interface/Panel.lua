@@ -1,4 +1,4 @@
-local IS_MAINLINE =  WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18
+local IS_MAINLINE = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18
 local ADDON_ICON = C_AddOns.GetAddOnMetadata('WoWUnit', 'IconAtlas')
 local COPY_HINT = 'Click message to select all'
 local SUMMARY_ORDER = {2, 3, 4, 1}
@@ -74,8 +74,8 @@ function WoWUnit:InitErrorDetails()
 	errorText:SetSpacing(3)
 	errorText:SetTextColor(0.56, 0.64, 0.74)
 	local copyText = message.CopyText
-	copyText:RegisterCallback('OnEscapePressed', function() self:CloseErrorCopy() end, self)
-	copyText:RegisterCallback('OnFocusLost', function() self:CloseErrorCopy() end, self)
+	copyText:RegisterCallback('OnEscapePressed', self.CloseErrorCopy, self)
+	copyText:RegisterCallback('OnFocusLost', self.CloseErrorCopy, self)
 	copyText:RegisterCallback('OnTextChanged', function(_, edit, changed)
 		if changed then
 			edit:SetText(copyText.original)
@@ -164,11 +164,11 @@ function WoWUnit:UpdateErrorDetails()
 
 	local count = #test.errors
 	local index = ErrorIndex(detail, count)
-	local status = test:Status()
-	local r, g, b = STATUS[status].color:GetRGB()
+	local status = STATUS[test:Status()]
+	local r, g, b = status.color:GetRGB()
 	detail.Header.Accent:SetColorTexture(r, g, b)
 	detail.Header.Status:SetTextColor(r, g, b)
-	detail.Header.Status:SetText(STATUS[status].name)
+	detail.Header.Status:SetText(status.name)
 	footer.Position:SetText(('Error %d of %d'):format(index, count))
 	footer.Newer:SetEnabled(index > 1)
 	footer.Older:SetEnabled(index < count)
@@ -248,23 +248,22 @@ end
 
 function WoWUnit:UpdateStatus()
 	local counts = {0, 0, 0, 0}
-	local status = 1
 	for _, group in ipairs(self.children) do
 		for _, test in ipairs(group.children) do
 			local result = test:Status()
-			status = math.max(status, result)
 			counts[result] = counts[result] + 1
 		end
 	end
 
+	local status = counts[4] > 0 and 4 or counts[3] > 0 and 3 or counts[2] > 0 and 2 or 1
 	local passed = counts[2]
 	local completed = passed + counts[3] + counts[4]
-	local percent = completed > 0 and math.floor(passed * 100 / completed + 0.5) or 0
+	local percent = completed > 0 and floor(passed * 100 / completed + 0.5) or 0
 	local allPassed = completed > 0 and passed == completed
-	local atlas = counts[4] > 0 and 'perks-dropdown-clear' or ADDON_ICON
+	local atlas = status == 4 and 'perks-dropdown-clear' or ADDON_ICON
 
 	self:SetPanelTitle(atlas)
-	self.MinimapButton:SetStatus(atlas, allPassed and 100 or math.min(percent, 99), STATUS[status].tooltip)
+	self.MinimapButton:SetStatus(atlas, allPassed and 100 or min(percent, 99), STATUS[status].tooltip)
 	if self:IsShown() then
 		local total = completed + counts[1]
 		local size = total + #self.children
@@ -285,30 +284,18 @@ function WoWUnit:InitSummary()
 	local summary = self.Summary
 	summary.Segments = {}
 
-	local animation = summary:CreateAnimationGroup()
-	animation:SetLooping('REPEAT')
-	summary.FillAnimation = animation
-
-	for _, status in ipairs(SUMMARY_ORDER) do
+	local spacing = summary.Track:GetWidth() / #SUMMARY_ORDER
+	for index, status in ipairs(SUMMARY_ORDER) do
 		local r, g, b = STATUS[status].color:GetRGB()
-		local segment = summary:CreateTexture(nil, 'ARTWORK', nil, 1)
-		segment:SetTexture('Interface\\AddOns\\WoWUnit\\art\\bar')
+		local segment = summary:CreateTexture(nil, 'ARTWORK', 'WoWUnitBarTemplate', 1)
 		segment:SetVertexColor(r, g, b)
-		segment:SetAllPoints(summary.Track)
-		segment:Hide()
 
 		local mask = summary:CreateMaskTexture()
 		mask:SetTexture('Interface\\Buttons\\WHITE8X8', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
 		segment:AddMaskTexture(mask)
 
-		local flipbook = animation:CreateAnimation('FlipBook')
-		flipbook:SetTarget(segment)
-		flipbook:SetDuration(2)
-		flipbook:SetFlipBookColumns(2)
-		flipbook:SetFlipBookRows(64)
-		flipbook:SetFlipBookFrames(74)
-
 		local label = summary:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
+		label:SetPoint('TOPLEFT', summary.Track, 'BOTTOMLEFT', (index - 1) * spacing, -9)
 		label:SetJustifyH('LEFT')
 		label:SetTextColor(r, g, b)
 
@@ -317,27 +304,41 @@ function WoWUnit:InitSummary()
 	end
 
 	summary:HookScript('OnShow', function()
-		if summary.hasTests then
-			animation:Play()
+		for _, segment in ipairs(summary.Segments) do
+			if segment:IsShown() then
+				segment.FillAnimation:Play()
+			end
 		end
 	end)
-	summary:HookScript('OnHide', function() animation:Stop() end)
+	summary:HookScript('OnHide', function()
+		for _, segment in ipairs(summary.Segments) do
+			segment.FillAnimation:Stop()
+		end
+	end)
+end
+
+local function CountText(count, noun)
+	return ('%d %s%s'):format(count, noun, count == 1 and '' or 's')
 end
 
 function WoWUnit:UpdateSummary(counts, total)
 	local summary = self.Summary
-	local groups = #self.children
-	summary.Total:SetText(('%d %s'):format(total, total == 1 and 'test' or 'tests'))
-	summary.Groups:SetText(('%d %s'):format(groups, groups == 1 and 'group' or 'groups'))
+	summary.Total:SetText(CountText(total, 'test'))
+	summary.Groups:SetText(CountText(#self.children, 'group'))
 
 	local width = summary.Track:GetWidth()
 	local offset = 0
-	for index, status in ipairs(SUMMARY_ORDER) do
+	for _, status in ipairs(SUMMARY_ORDER) do
 		local count = counts[status]
 		local segment = summary.Segments[status]
 		local mask, label = segment.Mask, segment.Label
 		segment:SetShown(count > 0)
-		if count > 0 then
+		if count == 0 then
+			segment.FillAnimation:Stop()
+		else
+			if summary:IsVisible() and not segment.FillAnimation:IsPlaying() then
+				segment.FillAnimation:Play()
+			end
 			local segmentWidth = width * count / total
 			mask:SetPoint('TOPLEFT', summary.Track, 'TOPLEFT', offset, 0)
 			mask:SetPoint('BOTTOMLEFT', summary.Track, 'BOTTOMLEFT', offset, 0)
@@ -345,17 +346,8 @@ function WoWUnit:UpdateSummary(counts, total)
 			offset = offset + segmentWidth
 		end
 
-		label:SetPoint('TOPLEFT', summary.Track, 'BOTTOMLEFT', (index - 1) * width / #SUMMARY_ORDER, -9)
 		label:SetText(('%d %s'):format(count, STATUS[status].name))
 		label:SetAlpha(count > 0 and 1 or 0.78)
-	end
-
-	summary.hasTests = total > 0
-	local animation = summary.FillAnimation
-	if not summary.hasTests then
-		animation:Stop()
-	elseif summary:IsVisible() and not animation:IsPlaying() then
-		animation:Play()
 	end
 end
 
@@ -365,6 +357,7 @@ end
 function WoWUnit.InitButton(button, entry)
 	local group = entry.children ~= nil
 	local y = group and -3 or 0
+
 	button.Name:SetAlpha(group and 1 or 0.86)
 	button.Name:SetPoint('LEFT', group and 38 or 42, y)
 	button.Name:SetPoint('RIGHT', group and -189 or -124, y)
@@ -379,6 +372,23 @@ function WoWUnit.InitButton(button, entry)
 	button.Highlight:SetPoint('TOPLEFT', 0, group and -6 or 0)
 	button.entry = entry
 
+	if group then
+		local hasAtlas = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo('common-button-list-plus')
+		local collapsed = WoWUnit_SV[entry.name]
+		local disclosure = button.Disclosure
+
+		if hasAtlas then
+			disclosure:SetAtlas(collapsed and 'common-button-list-plus' or 'common-button-list-minus')
+			disclosure:SetSize(13, collapsed and 13 or 4)
+		else
+			disclosure:SetTexture(format('Interface\\Buttons\\UI-%sButton-Up', collapsed and 'Plus' or 'Minus'))
+			disclosure:SetTexCoord(0, 1, 0, 1)
+			disclosure:SetSize(20, 20)
+		end
+
+		button.TestCount:SetText(CountText(#entry.children, 'test'))
+	end
+
 	WoWUnit.UpdateButton(button)
 end
 
@@ -386,30 +396,15 @@ function WoWUnit.UpdateButton(button)
 	local entry = button.entry
 	local group = entry.children ~= nil
 	local status, count = entry:Status()
-	local r, g, b = STATUS[status].color:GetRGB()
-	local label = STATUS[status].name
+	local result = STATUS[status]
+	local r, g, b = result.color:GetRGB()
 	local hasDetails = not group and #entry.errors > 0
 
 	button.Badge:SetColorTexture(r, g, b, status == 1 and 0.12 or 0.21)
 	button.Status:SetTextColor(r, g, b)
-	button.Status:SetText(group and status >= 3 and ('%d %s'):format(count, label) or label)
+	button.Status:SetText(group and status >= 3 and ('%d %s'):format(count, result.name) or result.name)
 	button.Details:SetShown(hasDetails)
 	button.Highlight:SetAlpha((group or hasDetails) and 0.32 or 0)
-	if group then
-		local collapsed = WoWUnit_SV[entry.name]
-		local disclosure = button.Disclosure
-		local atlas = collapsed and 'common-button-list-plus' or 'common-button-list-minus'
-		if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas) then
-			disclosure:SetAtlas(atlas)
-			disclosure:SetSize(13, collapsed and 13 or 4)
-		else
-			disclosure:SetTexture(format('Interface\\Buttons\\UI-%sButton-Up', collapsed and 'Plus' or 'Minus'))
-			disclosure:SetTexCoord(0, 1, 0, 1)
-			disclosure:SetSize(20, 20)
-		end
-		local total = #entry.children
-		button.TestCount:SetText(('%d %s'):format(total, total == 1 and 'test' or 'tests'))
-	end
 end
 
 function WoWUnit.OnButtonEnter(button)
