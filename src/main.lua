@@ -1,4 +1,4 @@
-local _, Addon = ...
+local ADDON, Addon = ...
 local WoWUnit = LibStub('WildAddon-1.1'):NewAddon('WoWUnit', Addon)
 local Enabled, Events, Replaces = true, {}, {}
 local NONE = WoWUnit.None
@@ -8,6 +8,14 @@ local NONE = WoWUnit.None
 
 function WoWUnit:OnLoad()
 	WoWUnit_SV = WoWUnit_SV or {}
+
+	if AddonCompartmentFrame then
+		AddonCompartmentFrame:RegisterAddon {
+			icon = self.Icon, text = 'WoWUnit',
+			keepShownOnClick = true, notCheckable = true,
+			func = self.Toggle
+		}
+	end
 end
 
 function WoWUnit:Toggle()
@@ -163,5 +171,6 @@ end
 
 WoWUnit.children = {}
 WoWUnit.Exists = WoWUnit.IsTrue
+WoWUnit.Icon = C_AddOns.GetAddOnMetadata(ADDON, 'IconAtlas')
 setmetatable(WoWUnit, {__call = WoWUnit.NewGroup})
 dump = DevTools_Dump

@@ -119,7 +119,7 @@
 					</EventFrame>
 				</Frames>
 			</Frame>
-			<Frame parentKey="ErrorDetails" hidden="true">
+			<Frame parentKey="Details" hidden="true">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.Inset" x="10" y="-10"/>
 					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" x="-10" y="10"/>
