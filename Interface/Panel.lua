@@ -429,7 +429,7 @@ function WoWUnit.UpdateButton(button)
 	local label = STATUS[status]
 	local hasDetails = not group and #entry.errors > 0
 
-	button.Badge:SetColorTexture(r, g, b, status == 1 and 0.09 or 0.13)
+	button.Badge:SetColorTexture(r, g, b, status == 1 and 0.12 or 0.21)
 	button.Status:SetTextColor(r, g, b)
 	button.Status:SetText(group and status >= 3 and ('%d %s'):format(count, label) or label)
 	button.Details:SetShown(hasDetails)
