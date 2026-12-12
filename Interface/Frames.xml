@@ -26,7 +26,7 @@
 				ButtonFrameTemplate_HidePortrait(self)
 				ButtonFrameTemplate_HideAttic(self)
 				ButtonFrameTemplate_HideButtonBar(self)
-				self.Inset:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -26, 4)
+				self.Inset:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -4, 4)
 
 				local backdrop = self.Inset:CreateTexture(nil, 'BACKGROUND', nil, 1)
 				backdrop:SetPoint('TOPLEFT', 1, -1)
@@ -98,9 +98,9 @@
 					</Anchors>
 					<Color r="0.62" g="0.65" b="0.71"/>
 				</FontString>
-				<FontString parentKey="Status" inherits="GameFontHighlightSmall" justifyH="LEFT">
+				<FontString parentKey="Status" inherits="GameFontHighlightSmall" justifyH="CENTER">
 					<Anchors>
-						<Anchor point="LEFT" relativeKey="$parent.Badge" x="10"/>
+						<Anchor point="CENTER" relativeKey="$parent.Badge"/>
 					</Anchors>
 				</FontString>
 				<Texture parentKey="Details" atlas="common-icon-forwardarrow" alpha="0.8">
@@ -125,7 +125,12 @@
 				WoWUnit.OnButtonLeave(self)
 			</OnHide>
 		</Scripts>
-		<HighlightTexture parentKey="Highlight" file="Interface\QuestFrame\UI-QuestTitleHighlight" setAllPoints="true" alphaMode="ADD"/>
+		<HighlightTexture parentKey="Highlight" file="Interface\QuestFrame\UI-QuestTitleHighlight" alphaMode="ADD">
+			<Anchors>
+				<Anchor point="TOPLEFT"/>
+				<Anchor point="BOTTOMRIGHT"/>
+			</Anchors>
+		</HighlightTexture>
 	</Button>
 
 	<Frame name="WoWUnit" inherits="WoWUnitPanelTemplate" hidden="true">
@@ -134,6 +139,47 @@
 			<Anchor point="RIGHT" x="-20"/>
 		</Anchors>
 		<Frames>
+			<Frame parentKey="Summary">
+				<Size y="83"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="14" y="-34"/>
+					<Anchor point="TOPRIGHT" x="-14" y="-34"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture parentKey="Track">
+							<Size y="14"/>
+							<Anchors>
+								<Anchor point="TOPLEFT" x="14" y="-38"/>
+								<Anchor point="TOPRIGHT" x="-14" y="-38"/>
+							</Anchors>
+							<Color r="0.22" g="0.24" b="0.29"/>
+						</Texture>
+					</Layer>
+					<Layer level="ARTWORK" textureSubLevel="2">
+						<Texture parentKey="Border" hidden="true">
+							<Size y="22"/>
+							<Anchors>
+								<Anchor point="TOPLEFT" relativeKey="$parent.Track" x="-5" y="3"/>
+								<Anchor point="TOPRIGHT" relativeKey="$parent.Track" x="5" y="3"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+					<Layer level="OVERLAY">
+						<FontString parentKey="Total" inherits="GameFontHighlightLarge">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="14" y="-13"/>
+							</Anchors>
+						</FontString>
+						<FontString parentKey="Groups" inherits="GameFontHighlightSmall">
+							<Anchors>
+								<Anchor point="TOPRIGHT" x="-14" y="-16"/>
+							</Anchors>
+							<Color r="0.70" g="0.73" b="0.80"/>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
 			<Frame parentKey="List">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.Inset"/>
@@ -143,64 +189,18 @@
 					<Layer level="OVERLAY">
 						<FontString parentKey="Empty" inherits="GameFontHighlight" text="No tests registered" hidden="true">
 							<Anchors>
-								<Anchor point="CENTER" y="-35"/>
+								<Anchor point="CENTER"/>
 							</Anchors>
 							<Color r="0.68" g="0.72" b="0.78"/>
 						</FontString>
 					</Layer>
 				</Layers>
 				<Frames>
-					<Frame parentKey="Summary">
-						<Size y="76"/>
-						<Anchors>
-							<Anchor point="TOPLEFT" x="10" y="-10"/>
-							<Anchor point="TOPRIGHT" x="-8" y="-10"/>
-						</Anchors>
-						<Layers>
-							<Layer level="BACKGROUND">
-								<Texture setAllPoints="true">
-									<Color r="0.10" g="0.11" b="0.14"/>
-								</Texture>
-							</Layer>
-							<Layer level="ARTWORK">
-								<Texture parentKey="Track">
-									<Size y="8"/>
-									<Anchors>
-										<Anchor point="TOPLEFT" x="14" y="-38"/>
-										<Anchor point="TOPRIGHT" x="-14" y="-38"/>
-									</Anchors>
-									<Color r="0.22" g="0.24" b="0.29"/>
-								</Texture>
-								<Texture>
-									<Size y="1"/>
-									<Anchors>
-										<Anchor point="BOTTOMLEFT"/>
-										<Anchor point="BOTTOMRIGHT"/>
-									</Anchors>
-									<Color r="0.23" g="0.25" b="0.31"/>
-								</Texture>
-							</Layer>
-							<Layer level="OVERLAY">
-								<FontString parentKey="Total" inherits="GameFontNormalLarge">
-									<Anchors>
-										<Anchor point="TOPLEFT" x="14" y="-13"/>
-									</Anchors>
-									<Color r="0.98" g="0.91" b="0.78"/>
-								</FontString>
-								<FontString parentKey="Groups" inherits="GameFontHighlightSmall">
-									<Anchors>
-										<Anchor point="TOPRIGHT" x="-14" y="-16"/>
-									</Anchors>
-									<Color r="0.70" g="0.73" b="0.80"/>
-								</FontString>
-							</Layer>
-						</Layers>
-					</Frame>
 					<Frame parentKey="Columns">
 						<Size y="28"/>
 						<Anchors>
-							<Anchor point="TOPLEFT" relativeKey="$parent.Summary" relativePoint="BOTTOMLEFT" y="-5"/>
-							<Anchor point="TOPRIGHT" relativeKey="$parent.Summary" relativePoint="BOTTOMRIGHT" y="-5"/>
+							<Anchor point="TOPLEFT" x="10" y="-5"/>
+							<Anchor point="TOPRIGHT" x="-30" y="-5"/>
 						</Anchors>
 						<Layers>
 							<Layer level="OVERLAY">
@@ -222,13 +222,13 @@
 					<Frame parentKey="Scroll" inherits="WowScrollBoxList">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativeKey="$parent.Columns" relativePoint="BOTTOMLEFT"/>
-							<Anchor point="BOTTOMRIGHT" x="-8" y="7"/>
+							<Anchor point="BOTTOMRIGHT" x="-30" y="7"/>
 						</Anchors>
 					</Frame>
 					<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
 						<Anchors>
-							<Anchor point="TOPRIGHT" x="14" y="-3"/>
-							<Anchor point="BOTTOMRIGHT" x="14" y="7"/>
+							<Anchor point="TOPRIGHT" x="-8" y="-7"/>
+							<Anchor point="BOTTOMRIGHT" x="-8" y="7"/>
 						</Anchors>
 					</EventFrame>
 				</Frames>
@@ -236,25 +236,19 @@
 			<Frame parentKey="ErrorDetails" hidden="true">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.Inset" x="10" y="-10"/>
-					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" x="-8" y="10"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" x="-10" y="10"/>
 				</Anchors>
 				<Layers>
 					<Layer level="OVERLAY">
-						<FontString inherits="GameFontHighlightSmall" text="ERROR DETAILS">
-							<Anchors>
-								<Anchor point="TOPRIGHT" x="-2" y="-7"/>
-							</Anchors>
-							<Color r="0.70" g="0.73" b="0.80"/>
-						</FontString>
 						<FontString parentKey="MessageLabel" inherits="GameFontHighlightSmall" text="ERROR MESSAGE">
 							<Anchors>
-								<Anchor point="TOPLEFT" x="2" y="-132"/>
+								<Anchor point="TOPLEFT" x="2" y="-94"/>
 							</Anchors>
 							<Color r="0.70" g="0.73" b="0.80"/>
 						</FontString>
 						<FontString parentKey="CopyHint" inherits="GameFontHighlightSmall" text="Click message to select all">
 							<Anchors>
-								<Anchor point="TOPRIGHT" x="-2" y="-132"/>
+								<Anchor point="TOPRIGHT" x="-2" y="-94"/>
 							</Anchors>
 							<Color r="0.70" g="0.73" b="0.80"/>
 						</FontString>
@@ -270,8 +264,8 @@
 					<Frame parentKey="Header">
 						<Size y="76"/>
 						<Anchors>
-							<Anchor point="TOPLEFT" y="-37"/>
-							<Anchor point="TOPRIGHT" y="-37"/>
+							<Anchor point="TOPLEFT"/>
+							<Anchor point="TOPRIGHT"/>
 						</Anchors>
 						<Layers>
 							<Layer level="BACKGROUND">
@@ -306,8 +300,8 @@
 					</Frame>
 					<Frame parentKey="Message" enableMouse="true">
 						<Anchors>
-							<Anchor point="TOPLEFT" y="-153"/>
-							<Anchor point="BOTTOMRIGHT"/>
+							<Anchor point="TOPLEFT" y="-115"/>
+							<Anchor point="BOTTOMRIGHT" y="46"/>
 						</Anchors>
 						<Layers>
 							<Layer level="BACKGROUND">
@@ -356,14 +350,15 @@
 				</Frames>
 			</Frame>
 			<Frame parentKey="ErrorFooter" hidden="true">
-				<Size y="24"/>
+				<Size y="32"/>
 				<Anchors>
-					<Anchor point="BOTTOMLEFT" x="12" y="1"/>
-					<Anchor point="BOTTOMRIGHT" x="-12" y="1"/>
+					<Anchor point="BOTTOMLEFT" relativeKey="$parent.ErrorDetails" y="6"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.ErrorDetails" y="6"/>
 				</Anchors>
 				<Layers>
 					<Layer level="OVERLAY">
 						<FontString parentKey="Position" inherits="GameFontHighlightSmall">
+							<Size x="110"/>
 							<Anchors>
 								<Anchor point="CENTER"/>
 							</Anchors>
@@ -371,6 +366,34 @@
 						</FontString>
 					</Layer>
 				</Layers>
+				<Frames>
+					<Button parentKey="Older" inherits="PagedListControlButtonTemplate">
+						<Size x="32" y="32"/>
+						<KeyValues>
+							<KeyValue key="pageAdjustment" value="1" type="number"/>
+						</KeyValues>
+						<Anchors>
+							<Anchor point="LEFT" relativeKey="$parent.Position" relativePoint="RIGHT"/>
+						</Anchors>
+						<NormalTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Up"/>
+						<PushedTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Down"/>
+						<DisabledTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Disabled"/>
+						<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+					</Button>
+					<Button parentKey="Newer" inherits="PagedListControlButtonTemplate">
+						<Size x="32" y="32"/>
+						<KeyValues>
+							<KeyValue key="pageAdjustment" value="-1" type="number"/>
+						</KeyValues>
+						<Anchors>
+							<Anchor point="RIGHT" relativeKey="$parent.Position" relativePoint="LEFT"/>
+						</Anchors>
+						<NormalTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Up"/>
+						<PushedTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Down"/>
+						<DisabledTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Disabled"/>
+						<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+					</Button>
+				</Frames>
 			</Frame>
 		</Frames>
 	</Frame>

@@ -1,11 +1,17 @@
-local ADDON = ...
-local ADDON_ICON = C_AddOns.GetAddOnMetadata(ADDON, 'IconAtlas')
+local ADDON_ICON = C_AddOns.GetAddOnMetadata('WoWUnit', 'IconAtlas')
 local ISSUE_ICON = 'perks-dropdown-clear'
-local STATUSES = {'Idle', 'Passed', 'Mixed', 'Failed'}
-local SUMMARY_FILL = 'Interface\\AddOns\\WoWUnit\\Art\\bar'
+local STATUS = {'Idle', 'Passed', 'Mixed', 'Failed'}
+local SUMMARY_FILL = 'Interface\\AddOns\\WoWUnit\\art\\bar'
 local DETAIL_BUTTON_TEMPLATE = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18)
 	and 'SharedButtonTemplate' or 'UIPanelButtonTemplate'
 local SUMMARY_ORDER = {2, 3, 4, 1}
+local SUMMARY_BORDER = 'Professions-skillbar-frame'
+local STATUS_COLORS = {
+	{0.65, 0.69, 0.75},
+	{0.46, 0.86, 0.68},
+	{0.99, 0.77, 0.41},
+	{1.00, 0.55, 0.52}
+}
 local COLORS = {
 	GRAY_FONT_COLOR,
 	GREEN_FONT_COLOR,
@@ -46,6 +52,7 @@ function WoWUnit:OnLoad()
 
 	self:InitErrorDetails()
 	self:InitSummary()
+	self.Inset:SetPoint('TOPLEFT', self.Summary, 'BOTTOMLEFT', -10, -4)
 	self:SetPanelTitle(('|A:%s:14:14|a Unit Tests'):format(ADDON_ICON))
 
 	self.MinimapButton:OnLoad()
@@ -68,18 +75,15 @@ function WoWUnit:InitErrorDetails()
 	local detail = self.ErrorDetails
 	local footer = self.ErrorFooter
 
-	local function NewButton(parent, label, point, x,y, width, onClick)
-		local button = CreateFrame('Button', nil, parent, DETAIL_BUTTON_TEMPLATE)
-		button:SetText(label)
-		button:SetSize(width, 24)
-		button:SetPoint(point, x,y)
-		button:SetScript('OnClick', onClick)
-		return button
-	end
+	local back = CreateFrame('Button', nil, detail, DETAIL_BUTTON_TEMPLATE)
+	back:SetText(BACK)
+	back:SetSize(84, 24)
+	back:SetPoint('TOPLEFT', self, 'TOPLEFT', 14, -34)
+	back:SetScript('OnClick', function() self:HideErrorDetails() end)
+	detail.Back = back
 
-	detail.Back = NewButton(detail, 'Back to tests', 'TOPLEFT', 0,0, 105, function() self:HideErrorDetails() end)
-	footer.Newer = NewButton(footer, 'Newer', 'LEFT', 0,-1, 88, function() self:StepError(-1) end)
-	footer.Older = NewButton(footer, 'Older', 'RIGHT', 0,-1, 88, function() self:StepError(1) end)
+	footer.ChangePage = function(_, delta) self:StepError(delta) end
+	footer.OnMouseWheel = nop
 
 	local message = detail.Message
 	message.Content:GetFontString():SetSpacing(3)
@@ -152,8 +156,8 @@ function WoWUnit:ShowErrorDetails(test)
 	detail.fromOldest = nil
 	detail.Header.Name:SetText(test.name)
 	self.List:Hide()
-	ButtonFrameTemplate_ShowButtonBar(self)
-	self.Inset:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -4, PANEL_INSET_BOTTOM_BUTTON_OFFSET)
+	self.Summary:Hide()
+	self.Inset:SetPoint('TOPLEFT', self, 'TOPLEFT', 4, -69)
 	detail:Show()
 	self.ErrorFooter:Show()
 	self:UpdateErrorDetails()
@@ -166,8 +170,8 @@ function WoWUnit:HideErrorDetails()
 	detail:Hide()
 	self.ErrorFooter:Hide()
 	detail.test, detail.text = nil, nil
-	ButtonFrameTemplate_HideButtonBar(self)
-	self.Inset:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -26, 4)
+	self.Inset:SetPoint('TOPLEFT', self.Summary, 'BOTTOMLEFT', -10, -4)
+	self.Summary:Show()
 	self.List:Show()
 	PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
 end
@@ -183,13 +187,11 @@ function WoWUnit:UpdateErrorDetails()
 	local count = #test.errors
 	local index = detail.fromOldest and count - detail.fromOldest + 1 or 1
 	local status = test:Status()
-	local r, g, b = COLORS[status]:GetRGB()
+	local r, g, b = unpack(STATUS_COLORS[status])
 	detail.Header.Accent:SetColorTexture(r, g, b)
 	detail.Header.Status:SetTextColor(r, g, b)
-	detail.Header.Status:SetText(STATUSES[status])
+	detail.Header.Status:SetText(STATUS[status])
 	footer.Position:SetText(('Error %d of %d'):format(index, count))
-	footer.Newer:SetShown(count > 1)
-	footer.Older:SetShown(count > 1)
 	footer.Newer:SetEnabled(index > 1)
 	footer.Older:SetEnabled(index < count)
 
@@ -280,7 +282,7 @@ function WoWUnit:UpdateStatus()
 	local allPassed = completed > 0 and passed == completed
 	local atlas = allPassed and ADDON_ICON or ISSUE_ICON
 
-	self:SetPanelTitle(('|A:%s:14:14|a Unit Tests'):format(atlas))
+	self:SetPanelTitle(('|A:%s:16:16|a Unit Tests'):format(atlas))
 	self.MinimapButton:SetStatus(atlas, allPassed and 100 or math.min(percent, 99), COLORS[status])
 	if self:IsShown() then
 		self:UpdateSummary(counts, completed + counts[1])
@@ -289,15 +291,20 @@ function WoWUnit:UpdateStatus()
 end
 
 function WoWUnit:InitSummary()
-	local summary = self.List.Summary
+	local summary = self.Summary
 	summary.Segments, summary.Masks, summary.Labels = {}, {}, {}
+
+	if C_Texture.GetAtlasInfo(SUMMARY_BORDER) then
+		summary.Border:SetAtlas(SUMMARY_BORDER)
+		summary.Border:Show()
+	end
 
 	local animation = summary:CreateAnimationGroup()
 	animation:SetLooping('REPEAT')
 	summary.FillAnimation = animation
 
 	for _, status in ipairs(SUMMARY_ORDER) do
-		local r, g, b = COLORS[status]:GetRGB()
+		local r, g, b = unpack(STATUS_COLORS[status])
 		local segment = summary:CreateTexture(nil, 'ARTWORK', nil, 1)
 		segment:SetTexture(SUMMARY_FILL)
 		segment:SetVertexColor(r, g, b)
@@ -311,10 +318,10 @@ function WoWUnit:InitSummary()
 		local flipbook = animation:CreateAnimation('FlipBook')
 		flipbook:SetTarget(segment)
 		flipbook:SetDuration(2)
-		-- The exported sheet has a two-column grid with 60 used cells.
+		-- The exported sheet has a two-column grid with 74 used cells.
 		flipbook:SetFlipBookColumns(2)
-		flipbook:SetFlipBookRows(32)
-		flipbook:SetFlipBookFrames(60)
+		flipbook:SetFlipBookRows(64)
+		flipbook:SetFlipBookFrames(74)
 
 		local label = summary:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
 		label:SetJustifyH('LEFT')
@@ -332,7 +339,7 @@ function WoWUnit:InitSummary()
 end
 
 function WoWUnit:UpdateSummary(counts, total)
-	local summary = self.List.Summary
+	local summary = self.Summary
 	local groups = #self.children
 	summary.Total:SetText(('%d %s'):format(total, total == 1 and 'test' or 'tests'))
 	summary.Groups:SetText(('%d %s'):format(groups, groups == 1 and 'group' or 'groups'))
@@ -352,7 +359,7 @@ function WoWUnit:UpdateSummary(counts, total)
 		end
 
 		label:SetPoint('TOPLEFT', summary.Track, 'BOTTOMLEFT', (index - 1) * width / #SUMMARY_ORDER, -9)
-		label:SetText(('%d %s'):format(count, STATUSES[status]))
+		label:SetText(('%d %s'):format(count, STATUS[status]))
 		label:SetAlpha(count > 0 and 1 or 0.78)
 	end
 
@@ -407,6 +414,7 @@ function WoWUnit.InitButton(button, entry)
 	button.Branch:SetShown(not group)
 	button.TestCount:SetShown(group)
 	button.Badge:SetPoint('RIGHT', -29, y)
+	button.Highlight:SetPoint('TOPLEFT', 0, group and -6 or 0)
 	button.entry = entry
 
 	WoWUnit.UpdateButton(button)
@@ -416,8 +424,8 @@ function WoWUnit.UpdateButton(button)
 	local entry = button.entry
 	local group = entry.children ~= nil
 	local status, count = entry:Status()
-	local r, g, b = COLORS[status]:GetRGB()
-	local label = STATUSES[status]
+	local r, g, b = unpack(STATUS_COLORS[status])
+	local label = STATUS[status]
 	local hasDetails = not group and #entry.errors > 0
 
 	button.Badge:SetColorTexture(r, g, b, status == 1 and 0.09 or 0.13)
@@ -449,7 +457,7 @@ function WoWUnit.OnButtonEnter(button)
 		GameTooltip:SetOwner(button, 'ANCHOR_LEFT')
 		GameTooltip:SetText(entry.name)
 		if hasDetails then
-			GameTooltip:AddLine('Click to view error details', 0.74, 0.78, 0.83)
+			GameTooltip:AddLine(tostring(entry.errors[1]), 0.74, 0.78, 0.83, true)
 		end
 		GameTooltip:Show()
 	end
