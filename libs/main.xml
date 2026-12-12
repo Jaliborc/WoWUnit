@@ -1,0 +1,5 @@
+<Ui>
+	<Script file="LibStub\LibStub.lua"/>
+	<Script file="CallbackHandler-1.0\CallbackHandler-1.0.lua"/>
+	<Script file="WildAddon-1.1\WildAddon-1.1.lua"/>
+</Ui>

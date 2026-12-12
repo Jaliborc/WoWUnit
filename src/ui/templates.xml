@@ -5,7 +5,7 @@
 		<Scripts>
 			<OnClick>
 				PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-				WoWUnit:StepError(self.pageAdjustment)
+				WoWUnit.Panel:StepError(self.pageAdjustment)
 			</OnClick>
 		</Scripts>
 	</Button>
@@ -93,16 +93,16 @@
 		</Layers>
 		<Scripts>
 			<OnClick>
-				WoWUnit:OnClick(self.entry)
+				WoWUnit.Panel:OnClick(self.entry)
 			</OnClick>
 			<OnEnter>
-				WoWUnit.OnButtonEnter(self)
+				WoWUnit.Panel.OnButtonEnter(self)
 			</OnEnter>
 			<OnLeave>
-				WoWUnit.OnButtonLeave(self)
+				WoWUnit.Panel.OnButtonLeave(self)
 			</OnLeave>
 			<OnHide>
-				WoWUnit.OnButtonLeave(self)
+				WoWUnit.Panel.OnButtonLeave(self)
 			</OnHide>
 		</Scripts>
 		<HighlightTexture parentKey="Highlight" file="Interface\QuestFrame\UI-QuestTitleHighlight" alphaMode="ADD">

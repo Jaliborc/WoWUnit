@@ -1,9 +1,5 @@
-local Test = {}
-WoWUnit.Test = Test
+local Test = WoWUnit:NewModule('Test')
 Test.__index = Test
-
-
---[[ API ]]--
 
 function Test:New(name, func)
 	local test = {
@@ -25,9 +21,6 @@ function Test:Status()
 		return 1 + pass, 1
 	end
 end
-
-
---[[ Operators ]]--
 
 function Test:__call()
 	local success, message = pcall(self.func)

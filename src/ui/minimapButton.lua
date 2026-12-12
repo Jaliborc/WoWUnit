@@ -1,5 +1,4 @@
-local Button = WoWUnitMinimapButton
-WoWUnit.MinimapButton = Button
+local Button = WoWUnit:NewModule('MinimapButton', WoWUnitMinimapButton)
 
 
 --[[ Startup ]]--
@@ -8,7 +7,7 @@ function Button:OnLoad()
 	self.angle = WoWUnit_SV.__minimapAngle or math.rad(225)
 	self:SetScript('OnClick', WoWUnit.Toggle)
 	self:SetScript('OnEnter', self.OnEnter)
-	self:SetScript('OnLeave', WoWUnit.OnButtonLeave)
+	self:SetScript('OnLeave', WoWUnit.Panel.OnButtonLeave)
 	self:SetScript('OnDragStart', self.OnDragStart)
 	self:SetScript('OnDragStop', self.OnDragStop)
 	self:RegisterForDrag('LeftButton')
@@ -16,6 +15,7 @@ function Button:OnLoad()
 
 	Minimap:HookScript('OnSizeChanged', function() self:UpdatePosition() end)
 end
+
 
 --[[ Interaction ]]--
 
@@ -32,14 +32,14 @@ function Button:ShowTooltip()
 end
 
 function Button:OnDragStart()
-	WoWUnit.OnButtonLeave(self)
+	WoWUnit.Panel.OnButtonLeave(self)
 	self:SetScript('OnUpdate', self.OnDragUpdate)
 end
 
 function Button:OnDragStop()
 	self:OnDragUpdate()
 	self:SetScript('OnUpdate', nil)
-	
+
 	WoWUnit_SV.__minimapAngle = self.angle
 end
 
@@ -63,7 +63,7 @@ end
 function Button:SetStatus(atlas, percent, color)
 	self.Icon:SetAtlas(atlas)
 	self.percent, self.color = percent, color
-		
+
 	if GameTooltip:IsOwned(self) then
 		self:ShowTooltip()
 	end

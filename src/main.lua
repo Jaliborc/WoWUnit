@@ -1,5 +1,18 @@
+local _, Addon = ...
+local WoWUnit = LibStub('WildAddon-1.1'):NewAddon('WoWUnit', Addon)
 local Enabled, Events, Replaces = true, {}, {}
-local NONE = {}
+local NONE = WoWUnit.None
+
+
+--[[ Startup ]]--
+
+function WoWUnit:OnLoad()
+	WoWUnit_SV = WoWUnit_SV or {}
+end
+
+function WoWUnit:Toggle()
+	WoWUnit.Panel:SetShown(not WoWUnit.Panel:IsShown())
+end
 
 
 --[[ Registry ]]--
@@ -26,15 +39,21 @@ function WoWUnit:HasGroup(name)
 end
 
 function WoWUnit:AddToEvent(group, event)
-	self:RegisterEvent(event)
-	Events[event] = Events[event] or {}
+	if not Events[event] then
+		Events[event] = {}
+		self:RegisterEvent(event, 'RunTests', event)
+	end
 	tinsert(Events[event], group)
 end
 
 function WoWUnit:RunTests(event)
-	for _, group in ipairs(Events[event] or NONE) do
-		group()
-	end
+	C_Timer.NewTicker(0.1, function()
+		for _, group in ipairs(Events[event] or NONE) do
+			group()
+		end
+
+		self:SendSignal('TESTS_UPDATED')
+	end, 5)
 end
 
 
@@ -142,10 +161,7 @@ function WoWUnit.IsFalse(value)
 end
 
 
-WoWUnit.__index = getmetatable(WoWUnit).__index
-WoWUnit.__call = WoWUnit.NewGroup
-WoWUnit.Exists = WoWUnit.IsTrue
 WoWUnit.children = {}
-
-setmetatable(WoWUnit, WoWUnit)
+WoWUnit.Exists = WoWUnit.IsTrue
+setmetatable(WoWUnit, {__call = WoWUnit.NewGroup})
 dump = DevTools_Dump

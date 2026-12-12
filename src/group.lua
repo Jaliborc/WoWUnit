@@ -1,5 +1,4 @@
-local Group = {}
-WoWUnit.Group = Group
+local Group = WoWUnit:NewModule('Group')
 Group.__index = Group
 
 

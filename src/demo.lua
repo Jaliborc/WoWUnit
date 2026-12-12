@@ -28,6 +28,7 @@ for observedSlot = 5, 7 do
 	slot = observedSlot
 	failing()
 end
+
 mixed()
 itemCount = 2
 mixed()

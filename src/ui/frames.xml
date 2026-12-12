@@ -1,5 +1,5 @@
 <Ui>
-	<Frame name="WoWUnit" inherits="ButtonFrameTemplate" parent="UIParent" frameStrata="DIALOG" toplevel="true" clampedToScreen="true" enableMouse="true" movable="true" hidden="true">
+	<Frame name="WoWUnitPanel" inherits="ButtonFrameTemplate" parent="UIParent" frameStrata="DIALOG" toplevel="true" clampedToScreen="true" enableMouse="true" movable="true" hidden="true">
 		<Size x="490" y="540"/>
 		<Anchors>
 			<Anchor point="RIGHT" x="-20"/>
@@ -234,7 +234,7 @@
 						</Frames>
 						<Scripts>
 							<OnMouseUp>
-								if button == 'LeftButton' then WoWUnit:SelectErrorText() end
+								if button == 'LeftButton' then WoWUnit.Panel:SelectErrorText() end
 							</OnMouseUp>
 						</Scripts>
 					</Frame>

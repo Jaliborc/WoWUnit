@@ -1,3 +1,4 @@
+local Panel = WoWUnit:NewModule('Panel', WoWUnitPanel)
 local IS_MAINLINE = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18
 local ADDON_ICON = C_AddOns.GetAddOnMetadata('WoWUnit', 'IconAtlas')
 local COPY_HINT = 'Click message to select all'
@@ -12,20 +13,9 @@ local STATUS = {
 
 --[[ Startup ]]--
 
-function WoWUnit:OnEvent(event)
-	if event == 'PLAYER_LOGIN' then
-		self:OnLoad()
-	end
-
-	C_Timer.NewTicker(0.1, function()
-		self:RunTests(event)
-		self:UpdateStatus()
-	end, 5)
-end
-
-function WoWUnit:OnLoad()
-	WoWUnit_SV = WoWUnit_SV or {}
-	tinsert(UISpecialFrames, 'WoWUnit')
+function Panel:OnLoad()
+	self:RegisterSignal('TESTS_UPDATED', 'UpdateStatus')
+	tinsert(UISpecialFrames, self:GetName())
 
 	if not IS_MAINLINE then
 		self:SetSize(420, 510)
@@ -41,23 +31,21 @@ function WoWUnit:OnLoad()
 	self:InitErrorDetails()
 	self:InitSummary()
 
-	self.MinimapButton:OnLoad()
 	self:UpdateStatus()
 	self.CloseButton:HookScript('OnEnter', function() PlaySound(286132) end)
 	self:HookScript('OnShow', self.OnShow)
 	self:HookScript('OnHide', self.CloseErrorCopy)
-	self.OnLoad = nop
 
 	if AddonCompartmentFrame then
 		AddonCompartmentFrame:RegisterAddon {
 			icon = ADDON_ICON, text = 'WoWUnit',
 			keepShownOnClick = true, notCheckable = true,
-			func = self.Toggle
+			func = WoWUnit.Toggle
 		}
 	end
 end
 
-function WoWUnit:InitErrorDetails()
+function Panel:InitErrorDetails()
 	local detail = self.ErrorDetails
 
 	detail.CopyHint:SetText(COPY_HINT)
@@ -110,16 +98,12 @@ end
 
 --[[ Interaction ]]--
 
-function WoWUnit.Toggle()
-	WoWUnit:SetShown(not WoWUnit:IsShown())
-end
-
-function WoWUnit:OnShow()
+function Panel:OnShow()
 	self.List.registrySize = nil
 	self:UpdateStatus()
 end
 
-function WoWUnit:OnClick(entry)
+function Panel:OnClick(entry)
 	if entry.children then
 		local collapsed = not WoWUnit_SV[entry.name]
 		WoWUnit_SV[entry.name] = collapsed or nil
@@ -131,7 +115,7 @@ function WoWUnit:OnClick(entry)
 	end
 end
 
-function WoWUnit:SetErrorDetails(test)
+function Panel:SetErrorDetails(test)
 	local detail = self.ErrorDetails
 	self:CloseErrorCopy()
 	detail.test, detail.text, detail.fromOldest = test, nil, nil
@@ -154,7 +138,7 @@ local function ErrorIndex(detail, count)
 	return detail.fromOldest and count - detail.fromOldest + 1 or 1
 end
 
-function WoWUnit:UpdateErrorDetails()
+function Panel:UpdateErrorDetails()
 	local detail = self.ErrorDetails
 	local footer = self.ErrorFooter
 	local test = detail.test
@@ -181,7 +165,7 @@ function WoWUnit:UpdateErrorDetails()
 	end
 end
 
-function WoWUnit:StepError(delta)
+function Panel:StepError(delta)
 	local detail = self.ErrorDetails
 	local count = #detail.test.errors
 	local index = ErrorIndex(detail, count) + delta
@@ -191,7 +175,7 @@ function WoWUnit:StepError(delta)
 	PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
 end
 
-function WoWUnit:SelectErrorText()
+function Panel:SelectErrorText()
 	local detail = self.ErrorDetails
 	local message = detail.Message
 	local copyText = message.CopyText
@@ -205,7 +189,7 @@ function WoWUnit:SelectErrorText()
 	detail.CopyHint:SetText('Press Ctrl+C to copy')
 end
 
-function WoWUnit:CloseErrorCopy()
+function Panel:CloseErrorCopy()
 	local detail = self.ErrorDetails
 	local message = detail.Message
 	if message.CopyText:IsShown() then
@@ -219,16 +203,16 @@ end
 
 --[[ Registry ]]--
 
-function WoWUnit:SortRegistry()
-	sort(self.children)
-	for _, group in ipairs(self.children) do
+function Panel:SortRegistry()
+	sort(WoWUnit.children)
+	for _, group in ipairs(WoWUnit.children) do
 		sort(group.children)
 	end
 end
 
-function WoWUnit:RebuildList()
+function Panel:RebuildList()
 	local entries = {}
-	for _, group in ipairs(self.children) do
+	for _, group in ipairs(WoWUnit.children) do
 		tinsert(entries, group)
 		if not WoWUnit_SV[group.name] then
 			for _, test in ipairs(group.children) do
@@ -246,9 +230,9 @@ end
 
 --[[ Update ]]--
 
-function WoWUnit:UpdateStatus()
+function Panel:UpdateStatus()
 	local counts = {0, 0, 0, 0}
-	for _, group in ipairs(self.children) do
+	for _, group in ipairs(WoWUnit.children) do
 		for _, test in ipairs(group.children) do
 			local result = test:Status()
 			counts[result] = counts[result] + 1
@@ -263,10 +247,10 @@ function WoWUnit:UpdateStatus()
 	local atlas = status == 4 and 'perks-dropdown-clear' or ADDON_ICON
 
 	self:SetPanelTitle(atlas)
-	self.MinimapButton:SetStatus(atlas, allPassed and 100 or min(percent, 99), STATUS[status].tooltip)
+	WoWUnit.MinimapButton:SetStatus(atlas, allPassed and 100 or min(percent, 99), STATUS[status].tooltip)
 	if self:IsShown() then
 		local total = completed + counts[1]
-		local size = total + #self.children
+		local size = total + #WoWUnit.children
 		if self.List.registrySize ~= size then
 			self.List.registrySize = size
 			self:SortRegistry()
@@ -280,7 +264,7 @@ function WoWUnit:UpdateStatus()
 	end
 end
 
-function WoWUnit:InitSummary()
+function Panel:InitSummary()
 	local summary = self.Summary
 	summary.Segments = {}
 
@@ -321,10 +305,10 @@ local function CountText(count, noun)
 	return ('%d %s%s'):format(count, noun, count == 1 and '' or 's')
 end
 
-function WoWUnit:UpdateSummary(counts, total)
+function Panel:UpdateSummary(counts, total)
 	local summary = self.Summary
 	summary.Total:SetText(CountText(total, 'test'))
-	summary.Groups:SetText(CountText(#self.children, 'group'))
+	summary.Groups:SetText(CountText(#WoWUnit.children, 'group'))
 
 	local width = summary.Track:GetWidth()
 	local offset = 0
@@ -354,7 +338,7 @@ end
 
 --[[ Children ]]--
 
-function WoWUnit.InitButton(button, entry)
+function Panel.InitButton(button, entry)
 	local group = entry.children ~= nil
 	local y = group and -3 or 0
 
@@ -389,10 +373,10 @@ function WoWUnit.InitButton(button, entry)
 		button.TestCount:SetText(CountText(#entry.children, 'test'))
 	end
 
-	WoWUnit.UpdateButton(button)
+	Panel.UpdateButton(button)
 end
 
-function WoWUnit.UpdateButton(button)
+function Panel.UpdateButton(button)
 	local entry = button.entry
 	local group = entry.children ~= nil
 	local status, count = entry:Status()
@@ -407,7 +391,7 @@ function WoWUnit.UpdateButton(button)
 	button.Highlight:SetAlpha((group or hasDetails) and 0.32 or 0)
 end
 
-function WoWUnit.OnButtonEnter(button)
+function Panel.OnButtonEnter(button)
 	local entry = button.entry
 	if not entry then
 		return
@@ -428,13 +412,13 @@ function WoWUnit.OnButtonEnter(button)
 	end
 end
 
-function WoWUnit.OnButtonLeave(button)
+function Panel.OnButtonLeave(button)
 	if GameTooltip:IsOwned(button) then
 		GameTooltip:Hide()
 	end
 end
 
-function WoWUnit.SetPanelTitle(frame, atlas)
+function Panel.SetPanelTitle(frame, atlas)
 	local title = ('|A:%s:16:16:0:1|a Unit Tests'):format(atlas)
 	if frame.SetTitle then
 		frame:SetTitle(title)
@@ -442,9 +426,3 @@ function WoWUnit.SetPanelTitle(frame, atlas)
 		frame.TitleText:SetText(title)
 	end
 end
-
-
---[[ Run ]]--
-
-WoWUnit:RegisterEvent('PLAYER_LOGIN')
-WoWUnit:SetScript('OnEvent', WoWUnit.OnEvent)

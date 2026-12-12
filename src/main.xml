@@ -1,0 +1,13 @@
+<Ui>
+	<Script file="main.lua"/>
+	<Script file="test.lua"/>
+	<Script file="group.lua"/>
+
+	<!-- Optional UI preview -->
+	<Script file="demo.lua"/>
+
+	<Include file="ui/templates.xml"/>
+	<Include file="ui/frames.xml"/>
+	<Script file="ui/minimapButton.lua"/>
+	<Script file="ui/panel.lua"/>
+</Ui>
