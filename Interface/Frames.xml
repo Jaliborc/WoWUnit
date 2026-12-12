@@ -1,5 +1,9 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Frame name="WoWUnitPanelTemplate" inherits="ButtonFrameTemplate" parent="UIParent" frameStrata="DIALOG" toplevel="true" clampedToScreen="true" enableMouse="true" movable="true" virtual="true">
+	<Frame name="WoWUnit" inherits="ButtonFrameTemplate" parent="UIParent" frameStrata="DIALOG" toplevel="true" clampedToScreen="true" enableMouse="true" movable="true" hidden="true">
+		<Size x="490" y="540"/>
+		<Anchors>
+			<Anchor point="RIGHT" x="-20"/>
+		</Anchors>
 		<Frames>
 			<Frame enableMouse="true">
 				<Size y="19"/>
@@ -20,125 +24,6 @@
 					</OnDragStop>
 				</Scripts>
 			</Frame>
-		</Frames>
-		<Scripts>
-			<OnLoad inherit="append">
-				ButtonFrameTemplate_HidePortrait(self)
-				ButtonFrameTemplate_HideAttic(self)
-				ButtonFrameTemplate_HideButtonBar(self)
-				self.Inset:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -4, 4)
-
-				local backdrop = self.Inset:CreateTexture(nil, 'BACKGROUND', nil, 1)
-				backdrop:SetPoint('TOPLEFT', 1, -1)
-				backdrop:SetPoint('BOTTOMRIGHT', -1, 1)
-				backdrop:SetColorTexture(0.06, 0.06, 0.07, 0.82)
-			</OnLoad>
-			<OnShow inherit="append">
-				PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
-			</OnShow>
-			<OnHide inherit="append">
-				PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
-			</OnHide>
-		</Scripts>
-	</Frame>
-
-	<Button name="WoWUnitButtonTemplate" virtual="true">
-		<Layers>
-			<Layer level="BACKGROUND">
-				<Texture parentKey="GroupBackground">
-					<Anchors>
-						<Anchor point="TOPLEFT" y="-6"/>
-						<Anchor point="BOTTOMRIGHT"/>
-					</Anchors>
-					<Color r="0.13" g="0.13" b="0.16"/>
-				</Texture>
-				<Texture parentKey="Guide">
-					<Size x="1"/>
-					<Anchors>
-						<Anchor point="TOPLEFT" x="20" y="1"/>
-						<Anchor point="BOTTOMLEFT" x="20"/>
-					</Anchors>
-					<Color r="0.37" g="0.41" b="0.49" a="0.48"/>
-				</Texture>
-				<Texture parentKey="Branch">
-					<Size x="11" y="1"/>
-					<Anchors>
-						<Anchor point="LEFT" x="20"/>
-					</Anchors>
-					<Color r="0.37" g="0.41" b="0.49" a="0.48"/>
-				</Texture>
-			</Layer>
-			<Layer level="ARTWORK">
-				<Texture parentKey="GroupRule">
-					<Size y="1"/>
-					<Anchors>
-						<Anchor point="TOPLEFT" relativeKey="$parent.GroupBackground"/>
-						<Anchor point="TOPRIGHT" relativeKey="$parent.GroupBackground"/>
-					</Anchors>
-					<Color r="0.66" g="0.52" b="0.33" a="0.34"/>
-				</Texture>
-				<Texture parentKey="Disclosure" alpha="0.88">
-					<Size x="13" y="13"/>
-					<Anchors>
-						<Anchor point="CENTER" relativePoint="LEFT" x="20" y="-3"/>
-					</Anchors>
-				</Texture>
-				<Texture parentKey="Badge">
-					<Size x="86" y="18"/>
-					<Anchors>
-						<Anchor point="RIGHT" x="-29"/>
-					</Anchors>
-				</Texture>
-			</Layer>
-			<Layer level="OVERLAY">
-				<FontString parentKey="Name" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="false" maxLines="1"/>
-				<FontString parentKey="TestCount" inherits="GameFontHighlightSmall" justifyH="RIGHT">
-					<Anchors>
-						<Anchor point="RIGHT" relativeKey="$parent.Badge" relativePoint="LEFT" x="-12"/>
-					</Anchors>
-					<Color r="0.62" g="0.65" b="0.71"/>
-				</FontString>
-				<FontString parentKey="Status" inherits="GameFontHighlightSmall" justifyH="CENTER">
-					<Anchors>
-						<Anchor point="CENTER" relativeKey="$parent.Badge"/>
-					</Anchors>
-				</FontString>
-				<Texture parentKey="Details" atlas="common-icon-forwardarrow" alpha="0.8">
-					<Size x="10" y="8"/>
-					<Anchors>
-						<Anchor point="RIGHT" x="-10"/>
-					</Anchors>
-				</Texture>
-			</Layer>
-		</Layers>
-		<Scripts>
-			<OnClick>
-				WoWUnit:OnClick(self.entry)
-			</OnClick>
-			<OnEnter>
-				WoWUnit.OnButtonEnter(self)
-			</OnEnter>
-			<OnLeave>
-				WoWUnit.OnButtonLeave(self)
-			</OnLeave>
-			<OnHide>
-				WoWUnit.OnButtonLeave(self)
-			</OnHide>
-		</Scripts>
-		<HighlightTexture parentKey="Highlight" file="Interface\QuestFrame\UI-QuestTitleHighlight" alphaMode="ADD">
-			<Anchors>
-				<Anchor point="TOPLEFT"/>
-				<Anchor point="BOTTOMRIGHT"/>
-			</Anchors>
-		</HighlightTexture>
-	</Button>
-
-	<Frame name="WoWUnit" inherits="WoWUnitPanelTemplate" hidden="true">
-		<Size x="490" y="540"/>
-		<Anchors>
-			<Anchor point="RIGHT" x="-20"/>
-		</Anchors>
-		<Frames>
 			<Frame parentKey="Summary">
 				<Size y="83"/>
 				<Anchors>
@@ -158,7 +43,7 @@
 					</Layer>
 					<Layer level="ARTWORK" textureSubLevel="2">
 						<Texture parentKey="Border" hidden="true">
-							<Size y="22"/>
+							<Size y="23"/>
 							<Anchors>
 								<Anchor point="TOPLEFT" relativeKey="$parent.Track" x="-5" y="3"/>
 								<Anchor point="TOPRIGHT" relativeKey="$parent.Track" x="5" y="3"/>
@@ -352,8 +237,8 @@
 			<Frame parentKey="ErrorFooter" hidden="true">
 				<Size y="32"/>
 				<Anchors>
-					<Anchor point="BOTTOMLEFT" relativeKey="$parent.ErrorDetails" y="6"/>
-					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.ErrorDetails" y="6"/>
+					<Anchor point="BOTTOMLEFT" relativeKey="$parent.ErrorDetails" y="-10"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.ErrorDetails" y="-10"/>
 				</Anchors>
 				<Layers>
 					<Layer level="OVERLAY">
@@ -396,7 +281,117 @@
 				</Frames>
 			</Frame>
 		</Frames>
+		<Scripts>
+			<OnLoad inherit="append">
+				ButtonFrameTemplate_HidePortrait(self)
+				ButtonFrameTemplate_HideAttic(self)
+				ButtonFrameTemplate_HideButtonBar(self)
+				self.Inset:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -4, 4)
+
+				local backdrop = self.Inset:CreateTexture(nil, 'BACKGROUND', nil, 1)
+				backdrop:SetPoint('TOPLEFT', 1, -1)
+				backdrop:SetPoint('BOTTOMRIGHT', -1, 1)
+				backdrop:SetColorTexture(0.06, 0.06, 0.07, 0.82)
+			</OnLoad>
+			<OnShow inherit="append">
+				PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
+			</OnShow>
+			<OnHide inherit="append">
+				PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
+			</OnHide>
+		</Scripts>
 	</Frame>
+
+	<Button name="WoWUnitButtonTemplate" virtual="true">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="GroupBackground">
+					<Anchors>
+						<Anchor point="TOPLEFT" y="-6"/>
+						<Anchor point="BOTTOMRIGHT"/>
+					</Anchors>
+					<Color r="0.13" g="0.13" b="0.16"/>
+				</Texture>
+				<Texture parentKey="Guide">
+					<Size x="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="20" y="1"/>
+						<Anchor point="BOTTOMLEFT" x="20"/>
+					</Anchors>
+					<Color r="0.37" g="0.41" b="0.49" a="0.48"/>
+				</Texture>
+				<Texture parentKey="Branch">
+					<Size x="11" y="1"/>
+					<Anchors>
+						<Anchor point="LEFT" x="20"/>
+					</Anchors>
+					<Color r="0.37" g="0.41" b="0.49" a="0.48"/>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="GroupRule">
+					<Size y="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.GroupBackground"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.GroupBackground"/>
+					</Anchors>
+					<Color r="0.66" g="0.52" b="0.33" a="0.34"/>
+				</Texture>
+				<Texture parentKey="Disclosure" alpha="0.88">
+					<Size x="13" y="13"/>
+					<Anchors>
+						<Anchor point="CENTER" relativePoint="LEFT" x="20" y="-3"/>
+					</Anchors>
+				</Texture>
+				<Texture parentKey="Badge">
+					<Size x="86" y="18"/>
+					<Anchors>
+						<Anchor point="RIGHT" x="-29"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Name" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="false" maxLines="1"/>
+				<FontString parentKey="TestCount" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+					<Anchors>
+						<Anchor point="RIGHT" relativeKey="$parent.Badge" relativePoint="LEFT" x="-12"/>
+					</Anchors>
+					<Color r="0.62" g="0.65" b="0.71"/>
+				</FontString>
+				<FontString parentKey="Status" inherits="GameFontHighlightSmall" justifyH="CENTER">
+					<Anchors>
+						<Anchor point="CENTER" relativeKey="$parent.Badge"/>
+					</Anchors>
+				</FontString>
+				<Texture parentKey="Details" atlas="common-icon-forwardarrow" alpha="0.8">
+					<Size x="10" y="8"/>
+					<Anchors>
+						<Anchor point="RIGHT" x="-10"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>
+				WoWUnit:OnClick(self.entry)
+			</OnClick>
+			<OnEnter>
+				WoWUnit.OnButtonEnter(self)
+			</OnEnter>
+			<OnLeave>
+				WoWUnit.OnButtonLeave(self)
+			</OnLeave>
+			<OnHide>
+				WoWUnit.OnButtonLeave(self)
+			</OnHide>
+		</Scripts>
+		<HighlightTexture parentKey="Highlight" file="Interface\QuestFrame\UI-QuestTitleHighlight" alphaMode="ADD">
+			<Anchors>
+				<Anchor point="TOPLEFT"/>
+				<Anchor point="BOTTOMRIGHT"/>
+			</Anchors>
+		</HighlightTexture>
+	</Button>
 
 	<Button name="WoWUnitMinimapButton" parent="Minimap" frameStrata="MEDIUM" frameLevel="8">
 		<Size x="31" y="31"/>
