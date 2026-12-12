@@ -1,5 +1,11 @@
 ### 12.1.2
-* ??
+- **This is the largest update to the addon so far.** Welcome to WoWUnit2!
+  - Completely redesigned the UI; this work began in 12.1.1.
+  - Added `Return` to stub a function with fixed return values, including `nil`.
+  - Added `Spy` to record calls and arguments without running the original function.
+  - Fixed `Replace` so it restores an original value of `false` even after repeated replacements in the same test.
+  - Updated the README with a minimal Lua `assert` example and a reference for the optional test helpers.
+  - Existing tests can continue using the `WoWUnit` global, it will remain for backwards support.
 
 ### 12.1.1
 * Redesigned the entire UI, it now includes windows that adapt to the game version and a minimap button.
