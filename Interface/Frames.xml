@@ -84,8 +84,8 @@
 					<Frame parentKey="Columns">
 						<Size y="28"/>
 						<Anchors>
-							<Anchor point="TOPLEFT" x="10" y="-5"/>
-							<Anchor point="TOPRIGHT" x="-30" y="-5"/>
+							<Anchor point="TOPLEFT" x="10" y="-10"/>
+							<Anchor point="TOPRIGHT" x="-30" y="-10"/>
 						</Anchors>
 						<Layers>
 							<Layer level="OVERLAY">
@@ -97,7 +97,7 @@
 								</FontString>
 								<FontString inherits="GameFontHighlightSmall" text="RESULT">
 									<Anchors>
-										<Anchor point="LEFT" relativePoint="RIGHT" x="-105"/>
+										<Anchor point="LEFT" relativePoint="RIGHT" x="-90"/>
 									</Anchors>
 									<Color r="0.66" g="0.69" b="0.76"/>
 								</FontString>
@@ -106,7 +106,7 @@
 					</Frame>
 					<Frame parentKey="Scroll" inherits="WowScrollBoxList">
 						<Anchors>
-							<Anchor point="TOPLEFT" relativeKey="$parent.Columns" relativePoint="BOTTOMLEFT"/>
+							<Anchor point="TOPLEFT" relativeKey="$parent.Columns" relativePoint="BOTTOMLEFT" y="5"/>
 							<Anchor point="BOTTOMRIGHT" x="-30" y="7"/>
 						</Anchors>
 					</Frame>
@@ -173,12 +173,11 @@
 										<Anchor point="TOPLEFT" x="15" y="-12"/>
 									</Anchors>
 								</FontString>
-								<FontString parentKey="Name" inherits="GameFontNormalLarge" justifyH="LEFT" justifyV="TOP" nonspacewrap="true" maxLines="2">
+								<FontString parentKey="Name" inherits="GameFontHighlightLarge" justifyH="LEFT" justifyV="TOP" nonspacewrap="true" maxLines="2">
 									<Anchors>
 										<Anchor point="TOPLEFT" x="15" y="-29"/>
 										<Anchor point="BOTTOMRIGHT" x="-15" y="8"/>
 									</Anchors>
-									<Color r="0.98" g="0.91" b="0.78"/>
 								</FontString>
 							</Layer>
 						</Layers>
@@ -186,7 +185,7 @@
 					<Frame parentKey="Message" enableMouse="true">
 						<Anchors>
 							<Anchor point="TOPLEFT" y="-115"/>
-							<Anchor point="BOTTOMRIGHT" y="46"/>
+							<Anchor point="BOTTOMRIGHT" y="36"/>
 						</Anchors>
 						<Layers>
 							<Layer level="BACKGROUND">
@@ -237,8 +236,8 @@
 			<Frame parentKey="ErrorFooter" hidden="true">
 				<Size y="32"/>
 				<Anchors>
-					<Anchor point="BOTTOMLEFT" relativeKey="$parent.ErrorDetails" y="-10"/>
-					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.ErrorDetails" y="-10"/>
+					<Anchor point="BOTTOMLEFT"  y="12"/>
+					<Anchor point="BOTTOMRIGHT" y="12"/>
 				</Anchors>
 				<Layers>
 					<Layer level="OVERLAY">
@@ -247,7 +246,6 @@
 							<Anchors>
 								<Anchor point="CENTER"/>
 							</Anchors>
-							<Color r="0.70" g="0.73" b="0.80"/>
 						</FontString>
 					</Layer>
 				</Layers>

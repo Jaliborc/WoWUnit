@@ -53,7 +53,7 @@ function WoWUnit:OnLoad()
 	self:InitErrorDetails()
 	self:InitSummary()
 	self.Inset:SetPoint('TOPLEFT', self.Summary, 'BOTTOMLEFT', -10, -4)
-	self:SetPanelTitle(('|A:%s:14:14|a Unit Tests'):format(ADDON_ICON))
+	self:SetPanelTitle(('|A:%s:14:14:0:1|a Unit Tests'):format(ADDON_ICON))
 
 	self.MinimapButton:OnLoad()
 	self.MinimapButton:SetStatus(ADDON_ICON, 0, GRAY_FONT_COLOR)
@@ -86,7 +86,9 @@ function WoWUnit:InitErrorDetails()
 	footer.OnMouseWheel = nop
 
 	local message = detail.Message
-	message.Content:GetFontString():SetSpacing(3)
+	local errorText = message.Content:GetFontString()
+	errorText:SetSpacing(3)
+	errorText:SetTextColor(0.56, 0.64, 0.74)
 	local copyText = message.CopyText
 	copyText:RegisterCallback('OnEscapePressed', function() self:CloseErrorCopy() end, self)
 	copyText:RegisterCallback('OnFocusLost', function() self:CloseErrorCopy() end, self)
@@ -211,6 +213,7 @@ function WoWUnit:StepError(delta)
 	detail.fromOldest = index > 1 and count - index + 1 or nil
 	self:CloseErrorCopy()
 	self:UpdateErrorDetails()
+	PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
 end
 
 function WoWUnit:SelectErrorText()
@@ -280,9 +283,9 @@ function WoWUnit:UpdateStatus()
 	local completed = passed + counts[3] + counts[4]
 	local percent = completed > 0 and math.floor(passed * 100 / completed + 0.5) or 0
 	local allPassed = completed > 0 and passed == completed
-	local atlas = allPassed and ADDON_ICON or ISSUE_ICON
+	local atlas = counts[4] > 0 and ISSUE_ICON or ADDON_ICON
 
-	self:SetPanelTitle(('|A:%s:16:16|a Unit Tests'):format(atlas))
+	self:SetPanelTitle(('|A:%s:16:16:0:1|a Unit Tests'):format(atlas))
 	self.MinimapButton:SetStatus(atlas, allPassed and 100 or math.min(percent, 99), COLORS[status])
 	if self:IsShown() then
 		self:UpdateSummary(counts, completed + counts[1])
@@ -318,7 +321,6 @@ function WoWUnit:InitSummary()
 		local flipbook = animation:CreateAnimation('FlipBook')
 		flipbook:SetTarget(segment)
 		flipbook:SetDuration(2)
-		-- The exported sheet has a two-column grid with 74 used cells.
 		flipbook:SetFlipBookColumns(2)
 		flipbook:SetFlipBookRows(64)
 		flipbook:SetFlipBookFrames(74)
@@ -402,8 +404,7 @@ end
 function WoWUnit.InitButton(button, entry)
 	local group = entry.children ~= nil
 	local y = group and -3 or 0
-	button.Name:SetFontObject(group and GameFontNormal or GameFontHighlight)
-	button.Name:SetTextColor(group and 0.98 or 0.82, group and 0.88 or 0.85, group and 0.72 or 0.90)
+	button.Name:SetAlpha(group and 1 or 0.86)
 	button.Name:SetPoint('LEFT', group and 38 or 42, y)
 	button.Name:SetPoint('RIGHT', group and -189 or -124, y)
 	button.Name:SetText(entry.name)
