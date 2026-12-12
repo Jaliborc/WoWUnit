@@ -1,5 +1,5 @@
 <Ui>
-	<Button name="WoWUnitPagingTemplate" virtual="true">
+	<Button name="WoWUnit2PagingTemplate" virtual="true">
 		<Size x="32" y="32"/>
 		<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
 		<Scripts>
@@ -10,7 +10,7 @@
 		</Scripts>
 	</Button>
 
-	<Texture name="WoWUnitBarTemplate" virtual="true" file="Interface\AddOns\WoWUnit\art\bar" hidden="true">
+	<Texture name="WWoWUnit2BarTemplate" virtual="true" file="Interface\AddOns\WoWUnit\art\bar" hidden="true">
 		<Anchors>
 			<Anchor point="TOPLEFT" relativeKey="$parent.Track"/>
 			<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Track"/>
@@ -22,7 +22,7 @@
 		</Animations>
 	</Texture>
 
-	<Button name="WoWUnitButtonTemplate" virtual="true">
+	<Button name="WoWUnit2ButtonTemplate" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND">
 				<Texture parentKey="GroupBackground">

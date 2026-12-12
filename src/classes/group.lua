@@ -1,4 +1,4 @@
-local Group = WoWUnit:NewModule('Group')
+local Group = WoWUnit2:NewModule('Group')
 Group.__index = Group
 
 
@@ -34,7 +34,7 @@ end
 
 function Group:__newindex(key, value)
 	if type(value) == 'function' then
-		tinsert(self.children, WoWUnit.Test:New(key, value))
+		tinsert(self.children, WoWUnit2.Test:New(key, value))
 	end
 end
 

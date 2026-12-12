@@ -1,4 +1,4 @@
-local Button = WoWUnit:NewModule('MinimapButton', WoWUnitMinimapButton)
+local Button = WoWUnit2:NewModule('MinimapButton', WoWUnit2MinimapButton)
 
 
 --[[ Startup ]]--
@@ -26,7 +26,7 @@ end
 
 function Button:ShowTooltip()
 	GameTooltip:SetOwner(self, 'ANCHOR_LEFT')
-	GameTooltip:SetText('WoWUnit')
+	GameTooltip:SetText('WoWUnit2')
 	GameTooltip:AddLine(('%d%% tests passed'):format(self.percent), self.color:GetRGB())
 	GameTooltip:Show()
 end

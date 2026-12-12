@@ -1,5 +1,5 @@
 <Ui>
-	<Frame name="WoWUnitPanel" inherits="ButtonFrameTemplate" parent="UIParent" frameStrata="DIALOG" toplevel="true" clampedToScreen="true" enableMouse="true" movable="true" hidden="true">
+	<Frame name="WoWUnit2Panel" inherits="ButtonFrameTemplate" parent="UIParent" frameStrata="DIALOG" toplevel="true" clampedToScreen="true" enableMouse="true" movable="true" hidden="true">
 		<Size x="490" y="540"/>
 		<Anchors>
 			<Anchor point="RIGHT" x="-20"/>
@@ -63,6 +63,19 @@
 							</Anchors>
 							<Color r="0.70" g="0.73" b="0.80"/>
 						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+			<Frame>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Inset" x="1" y="-1"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" x="-1" y="1"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND" textureSubLevel="1">
+						<Texture setAllPoints="true">
+							<Color r="0.06" g="0.06" b="0.07" a="0.82"/>
+						</Texture>
 					</Layer>
 				</Layers>
 			</Frame>
@@ -257,7 +270,7 @@
 					</Layer>
 				</Layers>
 				<Frames>
-					<Button parentKey="Older" inherits="WoWUnitPagingTemplate">
+					<Button parentKey="Older" inherits="WoWUnit2PagingTemplate">
 						<KeyValues>
 							<KeyValue key="pageAdjustment" value="1" type="number"/>
 						</KeyValues>
@@ -268,7 +281,7 @@
 						<PushedTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Down"/>
 						<DisabledTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Disabled"/>
 					</Button>
-					<Button parentKey="Newer" inherits="WoWUnitPagingTemplate">
+					<Button parentKey="Newer" inherits="WoWUnit2PagingTemplate">
 						<KeyValues>
 							<KeyValue key="pageAdjustment" value="-1" type="number"/>
 						</KeyValues>
@@ -283,17 +296,6 @@
 			</Frame>
 		</Frames>
 		<Scripts>
-			<OnLoad inherit="append">
-				ButtonFrameTemplate_HidePortrait(self)
-				ButtonFrameTemplate_HideAttic(self)
-				ButtonFrameTemplate_HideButtonBar(self)
-				self.Inset:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -4, 4)
-
-				local backdrop = self.Inset:CreateTexture(nil, 'BACKGROUND', nil, 1)
-				backdrop:SetPoint('TOPLEFT', 1, -1)
-				backdrop:SetPoint('BOTTOMRIGHT', -1, 1)
-				backdrop:SetColorTexture(0.06, 0.06, 0.07, 0.82)
-			</OnLoad>
 			<OnShow inherit="append">
 				PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
 			</OnShow>
@@ -303,7 +305,7 @@
 		</Scripts>
 	</Frame>
 
-	<Button name="WoWUnitMinimapButton" parent="Minimap" frameStrata="MEDIUM" frameLevel="8">
+	<Button name="WoWUnit2MinimapButton" parent="Minimap" frameStrata="MEDIUM" frameLevel="8">
 		<Size x="31" y="31"/>
 		<Layers>
 			<Layer level="BACKGROUND">

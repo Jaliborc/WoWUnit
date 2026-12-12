@@ -1,53 +1,69 @@
 
-![Preview](http://jaliborc.com/media/addons/large/wowunit.jpg)
+![Preview](https://jaliborc.com/media/addons/large/wowunit.webp)
 
-[![Install](http://img.shields.io/badge/install-curseforge-f16436)](https://www.curseforge.com/wow/addons/pettracker)
-[![Patreon](http://img.shields.io/badge/news-patreon-ff424d)](https://www.patreon.com/jaliborc)
-[![Community](http://img.shields.io/badge/community-discord-5865F2)](https://bit.ly/discord-jaliborc)
+[![Install](https://img.shields.io/badge/install-curseforge-f16436)](https://www.curseforge.com/wow/addons/pettracker)
+[![Patreon](https://img.shields.io/badge/news-patreon-ff424d)](https://www.patreon.com/jaliborc)
+[![Community](https://img.shields.io/badge/community-discord-5865F2)](https://bit.ly/discord-jaliborc)
 
-# WoWUnit :microscope:
-WoWUnit allows you to easily write unit tests for your World of Warcraft addons and provides an interface to monitor them. Unit tests can be run at game events. Also provides methods for temporarily mocking variables.
+# WoWUnit2 :microscope:
+WoWUnit2 allows you to easily write unit tests for your World of Warcraft addons and provides an interface to monitor them. Unit tests can be run at game events. Also provides methods for temporarily mocking variables.
 
 ## Example
+Define a function on a test group to register it. This group runs at login. If the function throws an error, WoWUnit records it as a test failure.
+
+```lua
+local Tests = WoWUnit2('MyTests')
+
+function Tests:TestAddition()
+    assert(1 + 1 == 2)
+end
+```
+
+## Assertions and Mocking Helpers
+
 Let's assume we define the following functions in our addon:
+```lua
+Numbers = function() return 1, 2, 3 end
+Realm = function() return GetRealmName() .. '!' end
+```
 
-    Numbers = function() return 1, 2, 3 end
-    Realm = function() GetRealmName() .. '!' end
+You can use helpers provided by WoWUnit2 to check results and mock dependencies:
 
-We can make the following tests:
+```lua
+local AreEqual, Exists, Replace = WoWUnit2.AreEqual, WoWUnit2.Exists, WoWUnit2.Replace
+local Tests = WoWUnit2('MyAddonName', 'PLAYER_UPDATE', 'MONEY_UPDATE')
+-- tests will run at game startup, PLAYER_UPDATE and MONEY_UPDATE events
 
-    local AreEqual, Exists, Replace = WoWUnit.AreEqual, WoWUnit.Exists, WoWUnit.Replace
-    local Tests = WoWUnit('MyAddonName', 'PLAYER_UPDATE', 'MONEY_UPDATE')
-        -- tests will be called at startup, PLAYER_UPDATE and MONEY_UPDATE events
+function Tests:PassingTest()
+    AreEqual({1,2,3}, {Numbers()})
+    Exists(true)
+end
 
-    function Tests:PassingTest()
-        AreEqual({1,2,3}, {Numbers()})
-        Exists(true)
-    end
+function Tests:FaillingTest()
+    AreEqual('Apple', 'Pie')
+    Exists(false)
+end
 
-    function Tests:FaillingTest()
-        AreEqual('Apple', 'Pie')
-        Exists(false)
-    end
-
-    function Tests:MockingTest()
-        Replace('GetRealmName', function() return 'Horseshoe' end)
-        AreEqual('Horseshoe!', Realm())
-    end
+function Tests:MockingTest()
+    Replace('GetRealmName', function() return 'Horseshoe' end)
+    AreEqual('Horseshoe!', Realm())
+end
+```
 
 ## Integration
-The easiest way to integrate unit testing into your addon is to add `## OptionalDeps: WoWUnit` to your `.toc` file. Then, check for WoWUnit in your code before running tests:
+The easiest way to integrate unit testing into your addon is to add `## OptionalDeps: WoWUnit` to your `.toc` file. Then, check for WoWUnit2 in your code before running tests:
 
-    if WoWUnit then
-        local Tests = WoWUnit('MyTests')
-        ... etc
-    end
+```lua
+if WoWUnit2 then
+    local Tests = WoWUnit2('MyTests')
+    ... etc
+end
+```
 
-## Test API
-A unit test group is created by calling `WoWUnit(name, event1, event2, ...)` or `WoWUnit:NewGroup(name, event1, event2, ...)`.
-Unit tests in the group are called at startup and whenever the game events listed occur.
+A unit test group can also be created with `WoWUnit2:NewGroup(name, event1, event2, ...)`. The event arguments are optional. The group runs on the events you list and defaults to `PLAYER_LOGIN` when you omit them.
 
-A unit test is defined by indexing a function in the group. While the test is running, the following methods can be used:
+## Helpers API
+WoWUnit2 provides optional functions that make comparing values, mocking dependencies, and controlling whether the current test is enabled simpler:
 
 |Name|Description|
 |:--|:--|
@@ -56,9 +72,11 @@ A unit test is defined by indexing a function in the group. While the test is ru
 | Exists(value) | Same as above. |
 | IsFalse(value) | Checks wether `value` fails an if statement. Throws a fail status if not. |
 | Replace([table,] name, replace) | Temporarly replaces `table[name]` or global `name` with `replace` while the unit test is running. |
-| ClearReplaces() | Resets all replacements done so far. |
+| Return([table,] name, ...) | Replaces a function with one that returns the supplied values on every call, preserving all `nil` values. |
+| Spy([table,] name) | Replaces a function with a recorder that suppresses the original and returns no values. Returns the spy to the test. |
+| ClearReplaces() | Resets all replacements, including spies and return values. Runs automatically after each test, even on failure. |
 | Enable() | Enables the current unit test (enabled by default). |
 | Disable() | Disables the current unit test. |
 
 ## To Devs
-If you use this tool, please list `wow-unit` as a tool you used in development on the CurseForge dependencies system. It's a big help! 👍
+If you use this tool, please list WoWUnit2 as a tool you used in development on the CurseForge dependencies system. It's a big help! 👍

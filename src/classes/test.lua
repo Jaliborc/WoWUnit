@@ -1,4 +1,4 @@
-local Test = WoWUnit:NewModule('Test')
+local Test = WoWUnit2:NewModule('Test')
 Test.__index = Test
 
 function Test:New(name, func)
@@ -29,11 +29,11 @@ function Test:__call()
 		self.enabled = 1
 	else
 		tinsert(self.errors, 1, message)
-		self.enabled = WoWUnit.Enabled()
+		self.enabled = WoWUnit2.Enabled()
 	end
 
-	WoWUnit.ClearReplaces()
-	WoWUnit.Enable()
+	WoWUnit2.ClearReplaces()
+	WoWUnit2.Enable()
 end
 
 function Test:__lt(other)

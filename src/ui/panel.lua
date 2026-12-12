@@ -1,4 +1,4 @@
-local Panel = WoWUnit:NewModule('Panel', WoWUnitPanel)
+local Panel = WoWUnit2:NewModule('Panel', WoWUnit2Panel)
 
 local IS_MAINLINE = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18
 local COPY_HINT = 'Click message to select all'
@@ -18,9 +18,14 @@ end
 --[[ Startup ]]--
 
 function Panel:OnLoad()
+	tinsert(UISpecialFrames, self:GetName())
+	ButtonFrameTemplate_HideButtonBar(self)
+	ButtonFrameTemplate_HidePortrait(self)
+	ButtonFrameTemplate_HideAttic(self)
+
 	local view = CreateScrollBoxListLinearView(0, 4, 0, 0, 1)
 	view:SetElementExtentCalculator(function(_, entry) return entry.children and 38 or 28 end)
-	view:SetElementInitializer('WoWUnitButtonTemplate', self.LoadButton)
+	view:SetElementInitializer('WoWUnit2ButtonTemplate', self.LoadButton)
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.List.Scroll, self.List.ScrollBar, view)
 
 	if not IS_MAINLINE then
@@ -33,11 +38,9 @@ function Panel:OnLoad()
 
 	self.Inset:SetPoint('TOPLEFT', self.Summary, 'BOTTOMLEFT', -10, -4)
 	self.CloseButton:HookScript('OnEnter', function() PlaySound(286132) end)
-	self:RegisterSignal('TESTS_UPDATED', 'UpdateStatus')
+	self:RegisterSignal('RAN_TESTS', 'UpdateStatus')
 	self:HookScript('OnHide', self.OnHide)
 	self:HookScript('OnShow', self.OnShow)
-
-	tinsert(UISpecialFrames, self:GetName())
 end
 
 function Panel:LoadSummary()
@@ -47,7 +50,7 @@ function Panel:LoadSummary()
 	summary.Segments = {}
 	for index, status in ipairs(SUMMARY_ORDER) do
 		local r, g, b = STATUS[status].color:GetRGB()
-		local segment = summary:CreateTexture(nil, 'ARTWORK', 'WoWUnitBarTemplate', 1)
+		local segment = summary:CreateTexture(nil, 'ARTWORK', 'WWoWUnit2BarTemplate', 1)
 		segment:SetVertexColor(r, g, b)
 
 		local mask = summary:CreateMaskTexture()

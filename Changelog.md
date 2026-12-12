@@ -1,4 +1,7 @@
-### 12.1
+### 12.1.2
+* ??
+
+### 12.1.1
 * Redesigned the entire UI, it now includes windows that adapt to the game version and a minimap button.
 
 ## 12.1
