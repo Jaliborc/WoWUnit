@@ -1,23 +1,17 @@
 local ADDON_ICON = C_AddOns.GetAddOnMetadata('WoWUnit', 'IconAtlas')
+local COPY_HINT = 'Click message to select all'
 local ISSUE_ICON = 'perks-dropdown-clear'
-local STATUS = {'Idle', 'Passed', 'Mixed', 'Failed'}
+local STATUS = {
+	{name = 'Idle', color = {0.65, 0.69, 0.75}, tooltip = GRAY_FONT_COLOR},
+	{name = 'Passed', color = {0.46, 0.86, 0.68}, tooltip = GREEN_FONT_COLOR},
+	{name = 'Mixed', color = {0.99, 0.77, 0.41}, tooltip = YELLOW_FONT_COLOR},
+	{name = 'Failed', color = {1.00, 0.55, 0.52}, tooltip = RED_FONT_COLOR}
+}
 local SUMMARY_FILL = 'Interface\\AddOns\\WoWUnit\\art\\bar'
 local DETAIL_BUTTON_TEMPLATE = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18)
 	and 'SharedButtonTemplate' or 'UIPanelButtonTemplate'
 local SUMMARY_ORDER = {2, 3, 4, 1}
 local SUMMARY_BORDER = 'Professions-skillbar-frame'
-local STATUS_COLORS = {
-	{0.65, 0.69, 0.75},
-	{0.46, 0.86, 0.68},
-	{0.99, 0.77, 0.41},
-	{1.00, 0.55, 0.52}
-}
-local COLORS = {
-	GRAY_FONT_COLOR,
-	GREEN_FONT_COLOR,
-	YELLOW_FONT_COLOR,
-	RED_FONT_COLOR
-}
 
 
 --[[ Startup ]]--
@@ -29,10 +23,6 @@ function WoWUnit:OnEvent(event)
 
 	C_Timer.NewTicker(0.1, function()
 		self:RunTests(event)
-		if self:IsShown() then
-			self:UpdateList()
-		end
-
 		self:UpdateStatus()
 	end, 5)
 end
@@ -42,9 +32,7 @@ function WoWUnit:OnLoad()
 	tinsert(UISpecialFrames, 'WoWUnit')
 
 	local view = CreateScrollBoxListLinearView(0, 4, 0, 0, 1)
-	view:SetElementExtentCalculator(function(_, entry)
-		return entry.children and 38 or 28
-	end)
+	view:SetElementExtentCalculator(function(_, entry) return entry.children and 38 or 28 end)
 	view:SetElementInitializer('WoWUnitButtonTemplate', self.InitButton)
 
 	local list = self.List
@@ -52,11 +40,9 @@ function WoWUnit:OnLoad()
 
 	self:InitErrorDetails()
 	self:InitSummary()
-	self.Inset:SetPoint('TOPLEFT', self.Summary, 'BOTTOMLEFT', -10, -4)
-	self:SetPanelTitle(('|A:%s:14:14:0:1|a Unit Tests'):format(ADDON_ICON))
 
 	self.MinimapButton:OnLoad()
-	self.MinimapButton:SetStatus(ADDON_ICON, 0, GRAY_FONT_COLOR)
+	self:UpdateStatus()
 	self.CloseButton:HookScript('OnEnter', function() PlaySound(286132) end)
 	self:HookScript('OnShow', self.OnShow)
 	self:HookScript('OnHide', self.CloseErrorCopy)
@@ -64,9 +50,9 @@ function WoWUnit:OnLoad()
 
 	if AddonCompartmentFrame then
 		AddonCompartmentFrame:RegisterAddon {
-			icon = ADDON_ICON,
-			text = 'WoWUnit', keepShownOnClick = true, notCheckable = true,
-			func = function() WoWUnit:SetShown(not WoWUnit:IsShown()) end
+			icon = ADDON_ICON, text = 'WoWUnit',
+			keepShownOnClick = true, notCheckable = true,
+			func = self.Toggle
 		}
 	end
 end
@@ -75,12 +61,14 @@ function WoWUnit:InitErrorDetails()
 	local detail = self.ErrorDetails
 	local footer = self.ErrorFooter
 
+	detail.CopyHint:SetText(COPY_HINT)
+	self.Inset:SetPoint('TOPLEFT', self.Summary, 'BOTTOMLEFT', -10, -4)
+
 	local back = CreateFrame('Button', nil, detail, DETAIL_BUTTON_TEMPLATE)
 	back:SetText(BACK)
 	back:SetSize(84, 24)
 	back:SetPoint('TOPLEFT', self, 'TOPLEFT', 14, -34)
-	back:SetScript('OnClick', function() self:HideErrorDetails() end)
-	detail.Back = back
+	back:SetScript('OnClick', function() self:SetErrorDetails() end)
 
 	footer.ChangePage = function(_, delta) self:StepError(delta) end
 	footer.OnMouseWheel = nop
@@ -100,19 +88,11 @@ function WoWUnit:InitErrorDetails()
 	end, self)
 
 	local check = detail.CopyCheck
-	local animation = check:CreateAnimationGroup()
-	local fade = animation:CreateAnimation('Alpha')
-	fade:SetFromAlpha(1)
-	fade:SetToAlpha(0)
-	fade:SetDuration(0.6)
-	local scale = animation:CreateAnimation('Scale')
-	scale:SetScaleFrom(0.7, 0.7)
-	scale:SetScaleTo(1.5, 1.5)
-	scale:SetDuration(0.6)
+	local animation = detail.CopyAnimation
 	animation:SetScript('OnFinished', function()
 		check:Hide()
 		if not copyText:IsShown() then
-			detail.CopyHint:SetText('Click message to select all')
+			detail.CopyHint:SetText(COPY_HINT)
 		end
 	end)
 
@@ -134,9 +114,12 @@ end
 
 --[[ Interaction ]]--
 
+function WoWUnit.Toggle()
+	WoWUnit:SetShown(not WoWUnit:IsShown())
+end
+
 function WoWUnit:OnShow()
-	self:SortRegistry()
-	self:UpdateList()
+	self.List.registrySize = nil
 	self:UpdateStatus()
 end
 
@@ -145,37 +128,34 @@ function WoWUnit:OnClick(entry)
 		local collapsed = not WoWUnit_SV[entry.name]
 		WoWUnit_SV[entry.name] = collapsed or nil
 		PlaySound(collapsed and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-		self:UpdateList()
+		self:RebuildList()
 
 	elseif #entry.errors > 0 then
-		self:ShowErrorDetails(entry)
+		self:SetErrorDetails(entry)
 	end
 end
 
-function WoWUnit:ShowErrorDetails(test)
+function WoWUnit:SetErrorDetails(test)
 	local detail = self.ErrorDetails
-	detail.test = test
-	detail.fromOldest = nil
-	detail.Header.Name:SetText(test.name)
-	self.List:Hide()
-	self.Summary:Hide()
-	self.Inset:SetPoint('TOPLEFT', self, 'TOPLEFT', 4, -69)
-	detail:Show()
-	self.ErrorFooter:Show()
-	self:UpdateErrorDetails()
+	self:CloseErrorCopy()
+	detail.test, detail.text, detail.fromOldest = test, nil, nil
+	self.List:SetShown(not test)
+	self.Summary:SetShown(not test)
+	detail:SetShown(test ~= nil)
+	self.ErrorFooter:SetShown(test ~= nil)
+
+	if test then
+		self.Inset:SetPoint('TOPLEFT', self, 'TOPLEFT', 4, -69)
+		detail.Header.Name:SetText(test.name)
+		self:UpdateErrorDetails()
+	else
+		self.Inset:SetPoint('TOPLEFT', self.Summary, 'BOTTOMLEFT', -10, -4)
+	end
 	PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
 end
 
-function WoWUnit:HideErrorDetails()
-	local detail = self.ErrorDetails
-	self:CloseErrorCopy()
-	detail:Hide()
-	self.ErrorFooter:Hide()
-	detail.test, detail.text = nil, nil
-	self.Inset:SetPoint('TOPLEFT', self.Summary, 'BOTTOMLEFT', -10, -4)
-	self.Summary:Show()
-	self.List:Show()
-	PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
+local function ErrorIndex(detail, count)
+	return detail.fromOldest and count - detail.fromOldest + 1 or 1
 end
 
 function WoWUnit:UpdateErrorDetails()
@@ -187,12 +167,12 @@ function WoWUnit:UpdateErrorDetails()
 	end
 
 	local count = #test.errors
-	local index = detail.fromOldest and count - detail.fromOldest + 1 or 1
+	local index = ErrorIndex(detail, count)
 	local status = test:Status()
-	local r, g, b = unpack(STATUS_COLORS[status])
+	local r, g, b = unpack(STATUS[status].color)
 	detail.Header.Accent:SetColorTexture(r, g, b)
 	detail.Header.Status:SetTextColor(r, g, b)
-	detail.Header.Status:SetText(STATUS[status])
+	detail.Header.Status:SetText(STATUS[status].name)
 	footer.Position:SetText(('Error %d of %d'):format(index, count))
 	footer.Newer:SetEnabled(index > 1)
 	footer.Older:SetEnabled(index < count)
@@ -208,8 +188,7 @@ end
 function WoWUnit:StepError(delta)
 	local detail = self.ErrorDetails
 	local count = #detail.test.errors
-	local index = (detail.fromOldest and count - detail.fromOldest + 1 or 1) + delta
-	-- New failures are prepended. Counting from the oldest keeps the selected error stable.
+	local index = ErrorIndex(detail, count) + delta
 	detail.fromOldest = index > 1 and count - index + 1 or nil
 	self:CloseErrorCopy()
 	self:UpdateErrorDetails()
@@ -237,7 +216,7 @@ function WoWUnit:CloseErrorCopy()
 		message.CopyText:Hide()
 		message.CopyText:ClearFocus()
 		message.Content:Show()
-		detail.CopyHint:SetText('Click message to select all')
+		detail.CopyHint:SetText(COPY_HINT)
 	end
 end
 
@@ -251,7 +230,7 @@ function WoWUnit:SortRegistry()
 	end
 end
 
-function WoWUnit:ListRegistry()
+function WoWUnit:RebuildList()
 	local entries = {}
 	for _, group in ipairs(self.children) do
 		tinsert(entries, group)
@@ -262,7 +241,10 @@ function WoWUnit:ListRegistry()
 		end
 	end
 
-	return entries
+	local list = self.List
+	list.Scroll:SetDataProvider(CreateDataProvider(entries), ScrollBoxConstants.RetainScrollPosition)
+	list.Empty:SetShown(#entries == 0)
+	list.Columns:SetShown(#entries > 0)
 end
 
 
@@ -285,17 +267,27 @@ function WoWUnit:UpdateStatus()
 	local allPassed = completed > 0 and passed == completed
 	local atlas = counts[4] > 0 and ISSUE_ICON or ADDON_ICON
 
-	self:SetPanelTitle(('|A:%s:16:16:0:1|a Unit Tests'):format(atlas))
-	self.MinimapButton:SetStatus(atlas, allPassed and 100 or math.min(percent, 99), COLORS[status])
+	self:SetPanelTitle(atlas)
+	self.MinimapButton:SetStatus(atlas, allPassed and 100 or math.min(percent, 99), STATUS[status].tooltip)
 	if self:IsShown() then
-		self:UpdateSummary(counts, completed + counts[1])
+		local total = completed + counts[1]
+		local size = total + #self.children
+		if self.List.registrySize ~= size then
+			self.List.registrySize = size
+			self:SortRegistry()
+			self:RebuildList()
+		else
+			self.List.Scroll:ForEachFrame(self.UpdateButton)
+		end
+
+		self:UpdateSummary(counts, total)
 		self:UpdateErrorDetails()
 	end
 end
 
 function WoWUnit:InitSummary()
 	local summary = self.Summary
-	summary.Segments, summary.Masks, summary.Labels = {}, {}, {}
+	summary.Segments = {}
 
 	if C_Texture.GetAtlasInfo(SUMMARY_BORDER) then
 		summary.Border:SetAtlas(SUMMARY_BORDER)
@@ -307,7 +299,7 @@ function WoWUnit:InitSummary()
 	summary.FillAnimation = animation
 
 	for _, status in ipairs(SUMMARY_ORDER) do
-		local r, g, b = unpack(STATUS_COLORS[status])
+		local r, g, b = unpack(STATUS[status].color)
 		local segment = summary:CreateTexture(nil, 'ARTWORK', nil, 1)
 		segment:SetTexture(SUMMARY_FILL)
 		segment:SetVertexColor(r, g, b)
@@ -329,7 +321,8 @@ function WoWUnit:InitSummary()
 		label:SetJustifyH('LEFT')
 		label:SetTextColor(r, g, b)
 
-		summary.Segments[status], summary.Masks[status], summary.Labels[status] = segment, mask, label
+		segment.Mask, segment.Label = mask, label
+		summary.Segments[status] = segment
 	end
 
 	summary:HookScript('OnShow', function()
@@ -350,7 +343,8 @@ function WoWUnit:UpdateSummary(counts, total)
 	local offset = 0
 	for index, status in ipairs(SUMMARY_ORDER) do
 		local count = counts[status]
-		local segment, mask, label = summary.Segments[status], summary.Masks[status], summary.Labels[status]
+		local segment = summary.Segments[status]
+		local mask, label = segment.Mask, segment.Label
 		segment:SetShown(count > 0)
 		if count > 0 then
 			local segmentWidth = width * count / total
@@ -361,7 +355,7 @@ function WoWUnit:UpdateSummary(counts, total)
 		end
 
 		label:SetPoint('TOPLEFT', summary.Track, 'BOTTOMLEFT', (index - 1) * width / #SUMMARY_ORDER, -9)
-		label:SetText(('%d %s'):format(count, STATUS[status]))
+		label:SetText(('%d %s'):format(count, STATUS[status].name))
 		label:SetAlpha(count > 0 and 1 or 0.78)
 	end
 
@@ -371,30 +365,6 @@ function WoWUnit:UpdateSummary(counts, total)
 		animation:Stop()
 	elseif summary:IsVisible() and not animation:IsPlaying() then
 		animation:Play()
-	end
-end
-
-function WoWUnit:UpdateList()
-	local list = self.List
-	local entries = self:ListRegistry()
-	local previous = self.entries
-	local changed = not previous or #entries ~= #previous
-	if not changed then
-		for i, entry in ipairs(entries) do
-			if entry ~= previous[i] then
-				changed = true
-				break
-			end
-		end
-	end
-
-	if changed then
-		self.entries = entries
-		list.Scroll:SetDataProvider(CreateDataProvider(entries), ScrollBoxConstants.RetainScrollPosition)
-		list.Empty:SetShown(#entries == 0)
-		list.Columns:SetShown(#entries > 0)
-	else
-		list.Scroll:ForEachFrame(self.UpdateButton)
 	end
 end
 
@@ -425,8 +395,8 @@ function WoWUnit.UpdateButton(button)
 	local entry = button.entry
 	local group = entry.children ~= nil
 	local status, count = entry:Status()
-	local r, g, b = unpack(STATUS_COLORS[status])
-	local label = STATUS[status]
+	local r, g, b = unpack(STATUS[status].color)
+	local label = STATUS[status].name
 	local hasDetails = not group and #entry.errors > 0
 
 	button.Badge:SetColorTexture(r, g, b, status == 1 and 0.12 or 0.21)
@@ -470,7 +440,8 @@ function WoWUnit.OnButtonLeave(button)
 	end
 end
 
-function WoWUnit.SetPanelTitle(frame, title)
+function WoWUnit.SetPanelTitle(frame, atlas)
+	local title = ('|A:%s:16:16:0:1|a Unit Tests'):format(atlas)
 	if frame.SetTitle then
 		frame:SetTitle(title)
 	else
@@ -481,6 +452,5 @@ end
 
 --[[ Run ]]--
 
-dump = DevTools_Dump
 WoWUnit:RegisterEvent('PLAYER_LOGIN')
 WoWUnit:SetScript('OnEvent', WoWUnit.OnEvent)

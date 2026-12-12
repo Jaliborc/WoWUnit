@@ -131,7 +131,7 @@
 							</Anchors>
 							<Color r="0.70" g="0.73" b="0.80"/>
 						</FontString>
-						<FontString parentKey="CopyHint" inherits="GameFontHighlightSmall" text="Click message to select all">
+						<FontString parentKey="CopyHint" inherits="GameFontHighlightSmall">
 							<Anchors>
 								<Anchor point="TOPRIGHT" x="-2" y="-94"/>
 							</Anchors>
@@ -145,6 +145,12 @@
 						</Texture>
 					</Layer>
 				</Layers>
+				<Animations>
+					<AnimationGroup parentKey="CopyAnimation">
+						<Alpha childKey="CopyCheck" fromAlpha="1" toAlpha="0" duration="0.6"/>
+						<Scale childKey="CopyCheck" fromScaleX="0.7" fromScaleY="0.7" toScaleX="1.5" toScaleY="1.5" duration="0.6"/>
+					</AnimationGroup>
+				</Animations>
 				<Frames>
 					<Frame parentKey="Header">
 						<Size y="76"/>

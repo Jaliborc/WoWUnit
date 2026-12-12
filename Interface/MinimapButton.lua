@@ -6,7 +6,7 @@ WoWUnit.MinimapButton = Button
 
 function Button:OnLoad()
 	self.angle = WoWUnit_SV.__minimapAngle or math.rad(225)
-	self:SetScript('OnClick', self.OnClick)
+	self:SetScript('OnClick', WoWUnit.Toggle)
 	self:SetScript('OnEnter', self.OnEnter)
 	self:SetScript('OnLeave', self.OnLeave)
 	self:SetScript('OnDragStart', self.OnDragStart)
@@ -18,10 +18,6 @@ function Button:OnLoad()
 end
 
 --[[ Interaction ]]--
-
-function Button:OnClick()
-	WoWUnit:SetShown(not WoWUnit:IsShown())
-end
 
 function Button:OnEnter()
 	PlaySound(286132)

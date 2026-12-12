@@ -146,4 +146,6 @@ WoWUnit.__index = getmetatable(WoWUnit).__index
 WoWUnit.__call = WoWUnit.NewGroup
 WoWUnit.Exists = WoWUnit.IsTrue
 WoWUnit.children = {}
+
 setmetatable(WoWUnit, WoWUnit)
+dump = DevTools_Dump
